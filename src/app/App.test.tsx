@@ -74,6 +74,14 @@ describe('App', () => {
     expect(screen.queryByRole('dialog', { name: 'Библиотека битов' })).not.toBeInTheDocument();
   });
 
+  it('mutes a track with Alt and its number', () => {
+    render(<App />);
+    fireEvent.keyDown(window, { code: 'Digit2', altKey: true });
+    expect(screen.getByRole('button', { name: 'Заглушить: Малый' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(window, { code: 'Digit2', altKey: true });
+    expect(screen.getByRole('button', { name: 'Заглушить: Малый' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('shows the key card on «?»', () => {
     render(<App />);
     fireEvent.keyDown(window, { key: '?', code: 'Slash', shiftKey: true });

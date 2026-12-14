@@ -100,6 +100,11 @@ export function App() {
     say(`«${song.name}» сохранён в библиотеку`);
   };
   const saveRef = useRef(save);
+  const mute = (index: number) => {
+    const track = song.tracks[index];
+    if (track) change({ type: 'track', track: track.id, patch: { mute: !track.mute } });
+  };
+  const muteRef = useRef(mute);
   // a pattern on the machine's own clipboard: copy here, open another pattern, paste
   const copied = useRef<Pattern | null>(null);
   const patternClipboard = (copy: boolean) => {
@@ -121,6 +126,7 @@ export function App() {
   useEffect(() => {
     hitRef.current = hit;
     saveRef.current = save;
+    muteRef.current = mute;
     clipboardRef.current = patternClipboard;
     noSoundRef.current = noSound;
     stepPatternRef.current = stepPattern;
@@ -141,6 +147,10 @@ export function App() {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
+      } else if (!mod && e.altKey && /^Digit[1-8]$/.test(e.code)) {
+        // mutes by key, for dropping a part out and back in while the beat plays
+        e.preventDefault();
+        muteRef.current(Number(e.code.slice(5)) - 1);
       } else if (!mod && !e.altKey && /^Digit[1-8]$/.test(e.code)) {
         if (!e.repeat) hitRef.current(Number(e.code.slice(5)) - 1, e.shiftKey);
       } else if (e.key === '?') {
