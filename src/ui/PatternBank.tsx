@@ -8,13 +8,15 @@ interface Props {
   song: Song;
   playhead: StepEvent | null;
   change: (edit: Edit) => void;
+  /** Rolls a whole new pattern; lives with the app so it is one undo step. */
+  onRandom?: () => void;
 }
 
 /**
  * Eight pattern slots and the song chain. A click opens a pattern; Alt+click copies the open one into it.
  * In song mode a click also appends the pattern to the chain, so a song is built by playing it in.
  */
-export function PatternBank({ song, playhead, change }: Props) {
+export function PatternBank({ song, playhead, change, onRandom }: Props) {
   const chainMode = song.mode === 'chain';
   return (
     <section className={styles.bank} aria-label="Паттерны">
@@ -56,6 +58,34 @@ export function PatternBank({ song, playhead, change }: Props) {
             {PATTERN_NAMES[i]}
           </button>
         ))}
+      </div>
+
+      <div className={styles.patternKeys}>
+        {onRandom && (
+          <button
+            type="button"
+            className="key"
+            onClick={onRandom}
+            aria-label={`Случайный паттерн ${PATTERN_NAMES[song.current]}`}
+          >
+            <span>
+              <Icon name="dice" size={15} />
+            </span>
+            <small>Случ.</small>
+          </button>
+        )}
+        <button
+          type="button"
+          className="key"
+          disabled={isEmpty(song, song.current)}
+          onClick={() => change({ type: 'clear' })}
+          aria-label={`Очистить паттерн ${PATTERN_NAMES[song.current]}`}
+        >
+          <span>
+            <Icon name="trash" size={15} />
+          </span>
+          <small>Сброс</small>
+        </button>
       </div>
 
       {chainMode && (

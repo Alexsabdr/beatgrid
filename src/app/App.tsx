@@ -424,7 +424,7 @@ export function App() {
           </div>
 
           <footer className={styles.bottom}>
-            <PatternBank song={song} playhead={playhead} change={change} />
+            <PatternBank song={song} playhead={playhead} change={change} onRandom={randomBeat} />
             <span className={styles.badge} aria-hidden="true">
               8 голосов · синтез · 16 шагов
             </span>
