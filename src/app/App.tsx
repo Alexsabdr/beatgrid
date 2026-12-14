@@ -178,11 +178,12 @@ export function App() {
   const exportWav = async () => {
     setExporting(true);
     try {
-      const { blob, silent } = await renderWav(song);
+      const { blob, silent, seconds } = await renderWav(song);
       if (silent) say('В паттерне тишина — нечего сохранять');
       else {
         downloadBlob(blob, fileName(song.name, 'wav'));
-        say('WAV готов');
+        const what = song.mode === 'chain' ? 'песня целиком' : 'четыре такта';
+        say(`WAV готов: ${what}, ${seconds.toFixed(1).replace('.', ',')} с`);
       }
     } catch {
       say('Не получилось собрать WAV');
