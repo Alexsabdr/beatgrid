@@ -48,4 +48,21 @@ describe('codec', () => {
     expect(song.bpm).toBe(200);
     expect(song.tracks[0]).toMatchObject({ volume: 1, tune: 12 });
   });
+
+  it('carries the song chain and mode, but not a solo you were just listening to', () => {
+    let song = edit(newSong(), { type: 'chain', chain: [0, 2, 2, 7] });
+    song = edit(song, { type: 'mode', mode: 'chain' });
+    song = edit(song, { type: 'solo', track: 'bass' });
+    const back = decodeSong(encodeSong(song));
+    expect(back.chain).toEqual([0, 2, 2, 7]);
+    expect(back.mode).toBe('chain');
+    expect(back.tracks.some((t) => t.solo)).toBe(false);
+  });
+
+  it('ignores lanes of tracks this machine does not have', () => {
+    const odd = btoa(JSON.stringify({ v: 1, p: { 0: { cowbell: 'ffffffff', kick: '00000003' } } }));
+    const song = decodeSong(odd);
+    expect(song.patterns[0].lanes.cowbell).toBeUndefined();
+    expect(song.patterns[0].lanes.kick.vel[0]).toBe(2);
+  });
 });
