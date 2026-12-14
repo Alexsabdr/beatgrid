@@ -52,7 +52,13 @@ export function useBeat() {
   // keep the beat across reloads; a short pause so a knob turn is one write, not sixty
   useEffect(() => {
     const t = window.setTimeout(() => saveWorking(song), 300);
-    return () => window.clearTimeout(t);
+    // closing the tab inside that pause must not lose the last edit
+    const flush = () => saveWorking(song);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('pagehide', flush);
+    };
   }, [song]);
 
   const change = useCallback((edit: Edit, group?: string) => dispatch({ type: 'edit', edit, group }), []);
