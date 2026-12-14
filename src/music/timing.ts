@@ -24,13 +24,19 @@ export class StepClock {
   private step = 0;
   /** Where the next step sits on the unswung grid. */
   private gridTime: number;
-  private chainPos = 0;
+  private bar = 0;
 
+  /** `order` is read at every step, so switching patterns or editing the chain takes effect at the next bar. */
   constructor(
     start: number,
-    private readonly patternAt: (chainPos: number) => { pattern: number; length: number },
+    private readonly order: () => number[],
   ) {
     this.gridTime = start;
+  }
+
+  /** Which bar of the order is playing, counted from the start. */
+  get position() {
+    return this.bar;
   }
 
   /** Every step whose time falls before `until`. Tempo and swing may change between calls. */
@@ -38,13 +44,14 @@ export class StepClock {
     const events: StepEvent[] = [];
     const duration = stepDuration(bpm);
     while (this.gridTime + swingOffset(this.step, swing, duration) < until) {
-      const { pattern } = this.patternAt(this.chainPos);
+      const order = this.order();
+      const pattern = order[this.bar % order.length] ?? 0;
       events.push({ step: this.step, pattern, time: this.gridTime + swingOffset(this.step, swing, duration) });
       this.gridTime += duration;
       this.step++;
       if (this.step >= STEPS) {
         this.step = 0;
-        this.chainPos = (this.chainPos + 1) % this.patternAt(-1).length;
+        this.bar++;
       }
     }
     return events;

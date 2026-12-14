@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StepClock, stepDuration, swingOffset } from './timing';
 
-const single = () => ({ pattern: 0, length: 1 });
+const single = () => [0];
 
 describe('timing', () => {
   it('makes a sixteenth a quarter of a beat', () => {
@@ -28,8 +28,7 @@ describe('timing', () => {
   });
 
   it('wraps after sixteen steps and walks the chain', () => {
-    const chain = [2, 5];
-    const clock = new StepClock(0, (pos) => ({ pattern: chain[pos] ?? 0, length: chain.length }));
+    const clock = new StepClock(0, () => [2, 5]);
     const events = clock.advance(stepDuration(120) * 33 - 0.001, 120, 0);
     expect(events).toHaveLength(33);
     expect(events[15]).toMatchObject({ step: 15, pattern: 2 });
