@@ -186,7 +186,7 @@ export function App() {
       const { blob, silent, seconds } = await renderWav(song);
       if (silent) say('В паттерне тишина — нечего сохранять');
       else {
-        downloadBlob(blob, fileName(song.name, 'wav'));
+        downloadBlob(blob, fileName(`${song.name} ${song.bpm}`, 'wav'));
         const what = song.mode === 'chain' ? 'песня целиком' : 'четыре такта';
         say(`WAV готов: ${what}, ${seconds.toFixed(1).replace('.', ',')} с`);
       }
@@ -234,6 +234,7 @@ export function App() {
                 defaultValue={song.name}
                 key={song.name}
                 spellCheck={false}
+                maxLength={60}
                 onBlur={(e) => change({ type: 'name', name: e.currentTarget.value })}
                 onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
               />
