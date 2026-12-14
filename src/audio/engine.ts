@@ -84,14 +84,21 @@ export class Engine {
     this.graph?.apply(song);
   }
 
-  async start() {
+  /** `countIn` plays a bar of clicks first, so a recording does not start before the hands are ready. */
+  async start({ countIn = false } = {}) {
     if (this.playing) return;
     const { ctx } = this.ensure();
     if (ctx.state !== 'running') await ctx.resume();
     this.playing = true;
     this.notify();
     // a little after now, so the first hit is not booked in the past and clipped
-    this.clock = new StepClock(ctx.currentTime + 0.06, () =>
+    let begin = ctx.currentTime + 0.06;
+    if (countIn) {
+      const beat = 60 / this.song.bpm;
+      for (let i = 0; i < 4; i++) click(ctx, ctx.destination, begin + i * beat, i === 0);
+      begin += 4 * beat;
+    }
+    this.clock = new StepClock(begin, () =>
       this.song.mode === 'chain' && this.song.chain.length ? this.song.chain : [this.song.current],
     );
     this.tick();

@@ -97,8 +97,8 @@ describe('App', () => {
     fireEvent.keyDown(window, { code: 'KeyR' });
     expect(await screen.findByText('Идёт запись')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Стоп' })).toBeInTheDocument());
-    // the first step is booked a little after start; let the clock reach it, then play the rimshot
-    fake.advance(0.07);
+    // recording from stop counts a bar in (four beats at 124) before the first step; let the clock get there
+    fake.advance(0.07 + (4 * 60) / 124);
     await new Promise((r) => setTimeout(r, 40));
     fireEvent.keyDown(window, { code: 'Digit7' });
     expect(pad('Римшот, шаг 1')).toHaveAttribute('aria-pressed', 'true');

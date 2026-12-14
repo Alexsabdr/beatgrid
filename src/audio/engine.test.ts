@@ -108,4 +108,14 @@ describe('Engine', () => {
     // two seconds at 120 are four beats, plus the one booked ahead
     expect((await oscillators(true)) - plain).toBe(5);
   });
+
+  it('counts a bar in before the beat when asked', async () => {
+    const { fake, engine, run } = setup();
+    await engine.start({ countIn: true });
+    const clicks = fake.started.filter((s) => s.time < 2);
+    expect(clicks.map((s) => s.time)).toEqual([0.06, 0.56, 1.06, 1.56]);
+    run(2.1);
+    expect(engine.now()?.step).toBe(0);
+    expect(engine.now()?.time).toBeCloseTo(2.06);
+  });
 });

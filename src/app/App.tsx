@@ -79,7 +79,7 @@ export function App() {
     if (recording) seal();
     else say('Запись: стучите клавишами 1–8, Esc — стоп');
     setRecording(!recording);
-    if (!recording && !engine.playing) void engine.start();
+    if (!recording && !engine.playing) engine.start({ countIn: true }).catch(noSound);
   };
 
   const toggleMetronome = () => {
