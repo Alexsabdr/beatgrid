@@ -34,3 +34,16 @@
   font: 500 11px var(--mono);
   color: var(--ink-soft);
 }
+
+.density {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.density p {
+  margin: 0;
+  max-width: 22ch;
+  font-size: 12px;
+  color: var(--ink-soft);
+}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Edit } from '@/music/edit';
 import { PITCHED } from '@/music/kit';
 import { randomLane, seeded } from '@/music/random';
@@ -28,6 +29,8 @@ export const hitsText = (n: number) => {
 
 /** The open track's section of the panel: its sound on four knobs, and quick ways to fill or nudge its row. */
 export function Inspector({ song, track: id, change, seal, audition }: Props) {
+  // how busy a rolled row is, around the voice's own habit; a setting of the panel, not of the beat
+  const [density, setDensity] = useState(0.5);
   const track = song.tracks.find((t) => t.id === id) ?? song.tracks[0];
   const lane = song.patterns[song.current].lanes[track.id];
   const knob = (key: 'volume' | 'pan' | 'tune' | 'decay') => (v: number) =>
@@ -136,7 +139,7 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
             type="button"
             className="key"
             onClick={() =>
-              change({ type: 'lane', track: track.id, lane: randomLane(track.voice, seeded(Date.now()), 0.5) })
+              change({ type: 'lane', track: track.id, lane: randomLane(track.voice, seeded(Date.now()), density) })
             }
             aria-label="Новый случайный ряд для дорожки"
           >
@@ -158,6 +161,20 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
             <small>Сброс</small>
           </button>
         </div>
+      </div>
+
+      <div className={styles.density}>
+        <Knob
+          label="Плотн."
+          value={density}
+          min={0}
+          max={1}
+          reset={0.5}
+          size={36}
+          format={percent}
+          onChange={setDensity}
+        />
+        <p>Насколько густо «Случ.» заполняет ряд</p>
       </div>
 
       <p className={styles.count}>{hitsText(hits)} в паттерне</p>
