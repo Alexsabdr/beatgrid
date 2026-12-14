@@ -1,44 +1,48 @@
+/* the bass's notes behind their own small window */
 .roll {
   display: grid;
   gap: 2px;
   padding: 8px;
-  border-radius: 10px;
-  background: var(--well);
-  box-shadow: inset 0 1px 4px rgb(0 0 0 / 50%);
+  border-radius: 5px;
+  background: #211d1a;
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 70%),
+    0 0 0 1px #8f887c,
+    0 1px 0 1px var(--plate-edge);
 }
 
 .row {
   display: grid;
-  grid-template-columns: 30px repeat(16, 1fr);
+  grid-template-columns: 26px repeat(16, 1fr);
   gap: 2px;
 }
 
 .key {
-  font: 500 10px/14px var(--mono);
-  color: var(--ink-faint);
-}
-
-.row[data-black] .cell {
-  background: #1b1c20;
+  font: 500 9.5px/13px var(--mono);
+  color: #9a9086;
 }
 
 .cell {
-  height: 14px;
+  height: 13px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
-  background: #24262b;
+  border-radius: 2px;
+  background: #34302b;
+}
+
+.row[data-black] .cell {
+  background: #2a2723;
 }
 
 .cell[data-beat] {
-  box-shadow: inset 1px 0 0 rgb(255 255 255 / 8%);
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 10%);
 }
 
 .cell:hover {
-  background: #383a41;
+  background: #4a443d;
 }
 
 .row .cell[data-on] {
   background: var(--pad);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--pad) 60%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--pad) 70%, transparent);
 }

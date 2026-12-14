@@ -1,7 +1,7 @@
 import type { Edit } from '@/music/edit';
 import { randomLane, seeded } from '@/music/random';
 import type { Song } from '@/music/types';
-import { Icon, VoiceIcon } from './Icon';
+import { Icon } from './Icon';
 import styles from './Inspector.module.css';
 import { Knob } from './Knob';
 import { NoteRoll } from './NoteRoll';
@@ -18,7 +18,14 @@ const percent = (v: number) => `${Math.round(v * 100)}`;
 const pan = (v: number) => (Math.abs(v) < 0.005 ? 'C' : v < 0 ? `L${Math.round(-v * 100)}` : `R${Math.round(v * 100)}`);
 const semitones = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 
-/** The open track's strip: its sound on the knobs, and quick ways to fill, nudge or roll a new row. */
+export const hitsText = (n: number) => {
+  const tail = n % 100;
+  const word =
+    n % 10 === 1 && tail !== 11 ? 'удар' : n % 10 >= 2 && n % 10 <= 4 && (tail < 12 || tail > 14) ? 'удара' : 'ударов';
+  return `${n} ${word}`;
+};
+
+/** The open track's section of the panel: its sound on four knobs, and quick ways to fill or nudge its row. */
 export function Inspector({ song, track: id, change, seal, audition }: Props) {
   const track = song.tracks.find((t) => t.id === id) ?? song.tracks[0];
   const lane = song.patterns[song.current].lanes[track.id];
@@ -28,27 +35,13 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
 
   return (
     <section
-      className={styles.inspector}
+      className={`frame ${styles.inspector}`}
       style={{ '--pad': track.color } as React.CSSProperties}
-      aria-label={`Дорожка: ${track.name}`}
+      aria-labelledby="voice-legend"
     >
-      <header className={styles.head}>
-        <span className={styles.tile}>
-          <VoiceIcon voice={track.voice} size={24} />
-        </span>
-        <div>
-          <h2>{track.name}</h2>
-          <p>
-            {hits}{' '}
-            {hits % 10 === 1 && hits % 100 !== 11
-              ? 'удар'
-              : hits % 10 >= 2 && hits % 10 <= 4 && (hits % 100 < 12 || hits % 100 > 14)
-                ? 'удара'
-                : 'ударов'}{' '}
-            в паттерне
-          </p>
-        </div>
-      </header>
+      <h2 className="legend" id="voice-legend">
+        Голос · {track.name}
+      </h2>
 
       <div className={styles.knobs}>
         <Knob
@@ -60,10 +53,9 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
           format={percent}
           onChange={knob('volume')}
           onCommit={seal}
-          color={track.color}
         />
         <Knob
-          label="Панорама"
+          label="Панор."
           value={track.pan}
           min={-1}
           max={1}
@@ -71,7 +63,6 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
           format={pan}
           onChange={knob('pan')}
           onCommit={seal}
-          color={track.color}
           bipolar
         />
         <Knob
@@ -87,7 +78,6 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
             audition(track.id, 2);
           }}
           onCommit={seal}
-          color={track.color}
           bipolar
         />
         <Knob
@@ -99,58 +89,84 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
           format={(v) => `${v.toFixed(2)}×`}
           onChange={knob('decay')}
           onCommit={seal}
-          color={track.color}
         />
       </div>
 
       <div className={styles.tools}>
-        <span className={styles.label}>Заполнить</span>
-        {[1, 2, 4, 8].map((every) => (
+        <div className={styles.group}>
+          {[1, 2, 4, 8].map((every) => (
+            <button
+              key={every}
+              type="button"
+              className="key"
+              onClick={() => change({ type: 'fill', track: track.id, every })}
+              aria-label={`Заполнить: удар на каждый ${every === 1 ? 'шаг' : `${every}-й шаг`}`}
+            >
+              <span>1/{16 / every}</span>
+              {every === 1 && <small>Заполнить</small>}
+            </button>
+          ))}
+        </div>
+        <div className={styles.group}>
           <button
-            key={every}
             type="button"
-            onClick={() => change({ type: 'fill', track: track.id, every })}
-            title={`Удар на каждый ${every === 1 ? 'шаг' : `${every}-й шаг`}`}
+            className="key"
+            aria-label="Сдвинуть влево"
+            onClick={() => change({ type: 'shift', track: track.id, by: -1 })}
           >
-            1/{16 / every}
+            <span>
+              <Icon name="left" size={14} />
+            </span>
+            <small>Сдвиг</small>
           </button>
-        ))}
-        <span className={styles.label}>Сдвиг</span>
-        <button
-          type="button"
-          aria-label="Сдвинуть влево"
-          onClick={() => change({ type: 'shift', track: track.id, by: -1 })}
-        >
-          <Icon name="left" size={14} />
-        </button>
-        <button
-          type="button"
-          aria-label="Сдвинуть вправо"
-          onClick={() => change({ type: 'shift', track: track.id, by: 1 })}
-        >
-          <Icon name="right" size={14} />
-        </button>
-        <span className={styles.gap} />
-        <button
-          type="button"
-          onClick={() =>
-            change({ type: 'lane', track: track.id, lane: randomLane(track.voice, seeded(Date.now()), 0.5) })
-          }
-          title="Новый случайный ряд для этой дорожки"
-        >
-          <Icon name="dice" size={14} /> Случайно
-        </button>
-        <button type="button" onClick={() => change({ type: 'clear', track: track.id })} disabled={!hits}>
-          <Icon name="trash" size={14} /> Очистить
-        </button>
+          <button
+            type="button"
+            className="key"
+            aria-label="Сдвинуть вправо"
+            onClick={() => change({ type: 'shift', track: track.id, by: 1 })}
+          >
+            <span>
+              <Icon name="right" size={14} />
+            </span>
+          </button>
+        </div>
+        <div className={styles.group}>
+          <button
+            type="button"
+            className="key"
+            onClick={() =>
+              change({ type: 'lane', track: track.id, lane: randomLane(track.voice, seeded(Date.now()), 0.5) })
+            }
+            aria-label="Новый случайный ряд для дорожки"
+          >
+            <span>
+              <Icon name="dice" size={15} />
+            </span>
+            <small>Случ.</small>
+          </button>
+          <button
+            type="button"
+            className="key"
+            onClick={() => change({ type: 'clear', track: track.id })}
+            disabled={!hits}
+            aria-label="Очистить дорожку"
+          >
+            <span>
+              <Icon name="trash" size={15} />
+            </span>
+            <small>Сброс</small>
+          </button>
+        </div>
       </div>
+
+      <p className={styles.count}>{hitsText(hits)} в паттерне</p>
 
       {track.voice === 'bass' && (
         <NoteRoll
           lane={lane}
           color={track.color}
-          onSet={(step, note, vel) => {
-            if (vel) {
+          onSet={(step, note, on) => {
+            if (on) {
               change({ type: 'note', track: track.id, step, note }, 'roll');
               change({ type: 'step', track: track.id, step, vel: lane.vel[step] || 1 }, 'roll');
               audition(track.id, 2, note);
