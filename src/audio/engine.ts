@@ -40,6 +40,10 @@ export class Engine {
   playing = false;
   /** A click on every beat while playing; heard only here, never in the export. */
   metronome = false;
+
+  setMetronome(on: boolean) {
+    this.metronome = on;
+  }
   private listeners = new Set<() => void>();
 
   /** Told when playback starts or stops, for the Play key's light. */

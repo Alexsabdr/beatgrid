@@ -93,6 +93,47 @@
     0 0 24px rgb(80 230 160 / 35%);
 }
 
+.small {
+  display: grid;
+  gap: 4px;
+}
+
+.small button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 25px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--well);
+  color: var(--ink-faint);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 50%);
+}
+
+.small button:hover {
+  color: var(--ink);
+}
+
+.rec[aria-pressed='true'] {
+  color: var(--rec);
+  background: #3a1513;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 50%),
+    0 0 12px rgb(255 75 62 / 35%);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.metro[aria-pressed='true'] {
+  color: var(--accent);
+  background: #3a2414;
+}
+
+@keyframes blink {
+  50% {
+    color: #7a2620;
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;

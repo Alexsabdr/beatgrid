@@ -126,6 +126,18 @@
   box-shadow: 0 0 14px color-mix(in srgb, var(--pad) 45%, transparent);
 }
 
+.tile[data-flash] {
+  animation: struck 260ms ease-out;
+}
+
+@keyframes struck {
+  from {
+    color: #15161a;
+    background: white;
+    box-shadow: 0 0 22px var(--pad);
+  }
+}
+
 .toggle {
   flex: none;
   width: 26px;

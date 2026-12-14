@@ -28,6 +28,9 @@ export function App() {
   const [exporting, setExporting] = useState(false);
   const playing = useSyncExternalStore(engine.subscribe, () => engine.playing);
   const tap = useRef(new TapTempo());
+  const [recording, setRecording] = useState(false);
+  const [metronome, setMetronome] = useState(false);
+  const [flash, setFlash] = useState<{ track: string; n: number } | null>(null);
 
   const say = (text: string) => setToast(text);
   useEffect(() => {
@@ -37,11 +40,45 @@ export function App() {
   }, [toast]);
 
   const toggle = () => void engine.toggle();
-  const audition = (track: string, vel: 1 | 2, note = 0) => void engine.audition(track, vel, note);
+  const audition = (track: string, vel: 1 | 2, note = 0) => {
+    void engine.audition(track, vel, note);
+    setFlash((f) => ({ track, n: (f?.n ?? 0) + 1 }));
+  };
+
+  /** Finger drumming: a key plays its track and, while recording, writes the hit into the nearest step. */
+  const hit = (index: number, accent: boolean) => {
+    const track = song.tracks[index];
+    if (!track) return;
+    audition(track.id, accent ? 2 : 1);
+    const at = recording ? engine.nearestStep() : null;
+    if (at) change({ type: 'step', track: track.id, step: at.step, vel: accent ? 2 : 1, pattern: at.pattern }, 'rec');
+  };
+
+  const toggleRecording = () => {
+    // one take is one undo step: sealing at the end closes it
+    if (recording) seal();
+    setRecording(!recording);
+    if (!recording && !engine.playing) void engine.start();
+  };
+
+  const toggleMetronome = () => {
+    engine.setMetronome(!metronome);
+    setMetronome(!metronome);
+  };
 
   useEffect(() => {
     document.title = `${song.name} — Beatgrid`;
   }, [song.name]);
+
+  // the key handler is set up once; it reaches the latest closures through these
+  const hitRef = useRef(hit);
+  const toggleRecordingRef = useRef(toggleRecording);
+  const toggleMetronomeRef = useRef(toggleMetronome);
+  useEffect(() => {
+    hitRef.current = hit;
+    toggleRecordingRef.current = toggleRecording;
+    toggleMetronomeRef.current = toggleMetronome;
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -54,13 +91,27 @@ export function App() {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
+      } else if (!mod && !e.altKey && /^Digit[1-8]$/.test(e.code)) {
+        if (!e.repeat) hitRef.current(Number(e.code.slice(5)) - 1, e.shiftKey);
+      } else if (!mod && e.code === 'KeyR') {
+        toggleRecordingRef.current();
+      } else if (!mod && e.code === 'KeyK') {
+        toggleMetronomeRef.current();
       } else if (mod && e.code === 'KeyY') {
         e.preventDefault();
         redo();
       }
     };
+    // a focused button also acts on Space when the key comes up: cancel that, Space is always Play
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && !typing(e.target)) e.preventDefault();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+    };
   }, [engine, undo, redo]);
 
   const share = async () => {
@@ -133,6 +184,39 @@ export function App() {
           >
             <Icon name={playing ? 'stop' : 'play'} size={22} />
           </button>
+          <div className={styles.small}>
+            <button
+              type="button"
+              className={styles.rec}
+              aria-pressed={recording}
+              onClick={toggleRecording}
+              title="Запись с клавиш 1–8 · R"
+            >
+              <Icon name="rec" size={14} />
+              <span className="visually-hidden">Запись</span>
+            </button>
+            <button
+              type="button"
+              className={styles.metro}
+              aria-pressed={metronome}
+              onClick={toggleMetronome}
+              title="Метроном · K"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 3.5h6l3.5 17h-13zM12 15l5-9M7.5 15.5h9" />
+              </svg>
+              <span className="visually-hidden">Метроном</span>
+            </button>
+          </div>
           <Display
             song={song}
             playhead={playhead}
@@ -190,6 +274,7 @@ export function App() {
         <div className={styles.machine}>
           <div className={styles.scroll}>
             <Sequencer
+              flash={flash}
               song={song}
               playhead={playhead}
               selected={selected}

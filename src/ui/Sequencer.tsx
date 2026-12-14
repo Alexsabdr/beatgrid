@@ -14,6 +14,8 @@ interface Props {
   change: (edit: Edit, group?: string) => void;
   seal: () => void;
   audition: (track: string, vel: 1 | 2, note?: number) => void;
+  /** The last track played by hand; its tile blinks. */
+  flash?: { track: string; n: number } | null;
 }
 
 const BEATS = [0, 1, 2, 3];
@@ -25,7 +27,7 @@ const describe = (vel: Velocity) => (vel === 2 ? 'акцент' : vel === 1 ? '�
  * whether the drag sets or clears, so one gesture never does both. A right click, or Shift, makes an accent.
  * Arrows walk the pads, Enter toggles, A accents.
  */
-export function Sequencer({ song, playhead, selected, onSelect, change, seal, audition }: Props) {
+export function Sequencer({ song, playhead, selected, onSelect, change, seal, audition, flash }: Props) {
   const pattern = song.patterns[song.current];
   const paint = useRef<Velocity | null>(null);
   const [focus, setFocus] = useState({ row: 0, col: 0 });
@@ -139,7 +141,12 @@ export function Sequencer({ song, playhead, selected, onSelect, change, seal, au
                     audition(track.id, 2);
                   }}
                 >
-                  <span className={styles.tile}>
+                  <span
+                    className={styles.tile}
+                    // a new key restarts the blink on every hit, even on the same track
+                    key={flash?.track === track.id ? flash.n : 'tile'}
+                    data-flash={flash?.track === track.id || undefined}
+                  >
                     <VoiceIcon voice={track.voice} />
                   </span>
                   {track.name}
