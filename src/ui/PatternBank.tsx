@@ -49,6 +49,10 @@ export function PatternBank({ song, playhead, change, onRandom }: Props) {
             aria-label={`Паттерн ${PATTERN_NAMES[i]}${isEmpty(song, i) ? ', пустой' : ''}`}
             data-filled={!isEmpty(song, i) || undefined}
             data-playing={playhead?.pattern === i || undefined}
+            // opened while another one plays: it is next, and starts when the bar is over
+            data-queued={
+              (playhead && song.mode === 'pattern' && song.current === i && playhead.pattern !== i) || undefined
+            }
             title="Alt+щелчок — скопировать открытый паттерн сюда"
             onClick={(e) => {
               if (e.altKey) change({ type: 'copy', from: song.current, to: i });
