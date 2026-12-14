@@ -31,9 +31,19 @@ function withLane(song: Song, track: string, change: (lane: Lane) => Lane): Song
   return { ...song, patterns };
 }
 
+/** Returns the same song, not a copy, when nothing changes, so callers can skip saving and undo steps. */
 export function edit(song: Song, e: Edit): Song {
+  const next = change(song, e);
+  if (next === song) return song;
+  for (const key of ['bpm', 'swing', 'master', 'name', 'current', 'mode'] as const)
+    if (next[key] !== song[key]) return next;
+  return next.patterns === song.patterns && next.tracks === song.tracks && next.chain === song.chain ? song : next;
+}
+
+function change(song: Song, e: Edit): Song {
   switch (e.type) {
     case 'step':
+      if ((song.patterns[song.current].lanes[e.track]?.vel[e.step] ?? 0) === e.vel) return song;
       return withLane(song, e.track, (l) => ({ ...l, vel: l.vel.map((v, i) => (i === e.step ? e.vel : v)) }));
     case 'note':
       return withLane(song, e.track, (l) => ({
