@@ -53,9 +53,15 @@ export function PatternBank({ song, playhead, change, onRandom }: Props) {
             data-queued={
               (playhead && song.mode === 'pattern' && song.current === i && playhead.pattern !== i) || undefined
             }
-            title="Alt+щелчок — скопировать открытый паттерн сюда"
+            title={
+              chainMode
+                ? 'Shift+щелчок — дописать в песню; Alt+щелчок — скопировать сюда'
+                : 'Alt+щелчок — скопировать открытый паттерн сюда'
+            }
             onClick={(e) => {
               if (e.altKey) change({ type: 'copy', from: song.current, to: i });
+              // in song mode Shift+click writes the pattern onto the end of the tape
+              else if (e.shiftKey && chainMode) change({ type: 'chain', chain: [...song.chain, i] });
               else change({ type: 'select', pattern: i });
             }}
           >

@@ -40,6 +40,10 @@ describe('PatternBank', () => {
     fireEvent.click(screen.getByRole('button', { name: /Паттерн C/ }));
     fireEvent.click(screen.getByRole('button', { name: 'C' }));
     expect(state().chain).toEqual([0, 2]);
+    fireEvent.click(screen.getByRole('button', { name: /Паттерн F/ }), { shiftKey: true });
+    expect(state().chain).toEqual([0, 2, 5]);
+    expect(state().current).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Убрать F с места 3' }));
     fireEvent.click(screen.getByRole('button', { name: 'Убрать A с места 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Убрать C с места 1' }));
     expect(state().chain).toEqual([2]);
