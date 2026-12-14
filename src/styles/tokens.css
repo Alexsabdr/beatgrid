@@ -1,0 +1,40 @@
+:root {
+  color-scheme: dark;
+
+  /* the case: graphite, lit from above */
+  --bg: #111214;
+  --case: #1a1b1e;
+  --case-top: #24252a;
+  --panel: #1f2024;
+  --panel-raised: #2a2b31;
+  --well: #141518;
+  --line: #2f3137;
+  --line-soft: #26272c;
+  --edge-light: rgb(255 255 255 / 6%);
+
+  --ink: #eceae4;
+  --ink-soft: #a3a4aa;
+  --ink-faint: #6b6d74;
+
+  --accent: #ff8a3d;
+  --accent-ink: #1b0f06;
+  --danger: #ff6b5b;
+  --rec: #ff4b3e;
+
+  /* the display: a dark green glass with a mint glow */
+  --lcd-glass: #0a1411;
+  --lcd-edge: #050a08;
+  --lcd-ink: #8cffcb;
+  --lcd-dim: rgb(140 255 203 / 12%);
+  --lcd-soft: rgb(140 255 203 / 55%);
+
+  --pad-off: #2a2c31;
+  --pad-off-beat: #31333a;
+  --pad-radius: 7px;
+
+  --font: 'Rubik Variable', 'Rubik', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --shadow: 0 1px 0 var(--edge-light) inset, 0 10px 30px rgb(0 0 0 / 45%);
+  --shadow-pop: 0 1px 0 var(--edge-light) inset, 0 18px 50px rgb(0 0 0 / 60%);
+}
