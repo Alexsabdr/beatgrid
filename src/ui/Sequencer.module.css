@@ -115,6 +115,13 @@
   font-weight: 750;
 }
 
+/* the key that plays the track, printed small after its name */
+.kbd {
+  margin-left: auto;
+  font: 500 9.5px var(--mono);
+  color: var(--ink-faint);
+}
+
 /* the track's lamp: lit in its colour when the track is open */
 .lamp {
   flex: none;

@@ -139,6 +139,9 @@ export function Sequencer({ song, playhead, selected, onSelect, change, seal, au
                   />
                   <VoiceIcon voice={track.voice} size={18} />
                   <span className={styles.label}>{track.name}</span>
+                  <kbd className={styles.kbd} aria-hidden="true">
+                    {row + 1}
+                  </kbd>
                 </button>
                 <button
                   type="button"
