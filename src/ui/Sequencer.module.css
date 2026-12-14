@@ -1,0 +1,246 @@
+.sequencer {
+  display: grid;
+  gap: 6px;
+  min-width: 720px;
+}
+
+.ruler,
+.row {
+  display: grid;
+  grid-template-columns: 196px repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.ruler {
+  height: 22px;
+}
+
+.rulerHead {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-left: 6px;
+}
+
+.rulerHead b {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.ruler .beat {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  justify-items: center;
+}
+
+/* the row of little lamps above the pads, as on a hardware sequencer */
+.led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3a1a17;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 60%);
+  transition:
+    background 120ms,
+    box-shadow 120ms;
+}
+
+.led[data-beat] {
+  background: #4a211c;
+}
+
+.led[data-on] {
+  background: #ff5a47;
+  box-shadow:
+    0 0 6px #ff5a47,
+    0 0 14px rgb(255 90 71 / 50%);
+  transition: none;
+}
+
+.grid {
+  display: grid;
+  gap: 6px;
+  touch-action: none;
+}
+
+.row {
+  --pad: var(--accent);
+  border-radius: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px 0 5px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+.name:hover {
+  background: var(--panel-raised);
+  color: var(--ink);
+}
+
+.row[data-selected] .name {
+  background: var(--panel-raised);
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--edge-light) inset;
+}
+
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--pad);
+  background: color-mix(in srgb, var(--pad) 14%, var(--well));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pad) 28%, transparent);
+}
+
+.row[data-selected] .tile {
+  color: #15161a;
+  background: var(--pad);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--pad) 45%, transparent);
+}
+
+.toggle {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--well);
+  color: var(--ink-faint);
+  font: 600 11px var(--mono);
+}
+
+.toggle:hover {
+  color: var(--ink);
+}
+
+.toggle[data-kind='mute'][aria-pressed='true'] {
+  background: #4a3b16;
+  color: #ffd23f;
+}
+
+.toggle[data-kind='solo'][aria-pressed='true'] {
+  background: #133b4d;
+  color: #3fb5ff;
+}
+
+.steps {
+  display: contents;
+}
+
+.steps .beat {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.pad {
+  position: relative;
+  height: 44px;
+  border: 0;
+  border-radius: var(--pad-radius);
+  background: var(--pad-off);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 5%),
+    inset 0 -2px 0 rgb(0 0 0 / 25%);
+  transition:
+    filter 220ms ease-out,
+    transform 120ms ease-out,
+    background 90ms;
+}
+
+/* every other beat a shade lighter, so the eye finds beat three without counting */
+.beat[data-odd] .pad {
+  background: var(--pad-off-beat);
+}
+
+.pad:hover {
+  filter: brightness(1.18);
+}
+
+.pad[data-now] {
+  filter: brightness(1.35);
+  transition: none;
+}
+
+.beat .pad[data-vel] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pad) 82%, white), var(--pad));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    inset 0 -2px 0 rgb(0 0 0 / 22%),
+    0 0 12px color-mix(in srgb, var(--pad) 30%, transparent);
+}
+
+.beat .pad[data-vel='1'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pad) 70%, #2a2c31),
+    color-mix(in srgb, var(--pad) 62%, #1f2024)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 -2px 0 rgb(0 0 0 / 22%);
+}
+
+/* an accent wears a bright dot, so it reads even to someone who cannot tell the two shades apart */
+.pad[data-vel='2']::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+}
+
+.pad[data-vel][data-now] {
+  filter: brightness(1.5) saturate(1.2);
+  transform: scale(0.95);
+  box-shadow: 0 0 22px var(--pad);
+}
+
+.note {
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  font: 600 10px var(--mono);
+  color: rgb(0 0 0 / 65%);
+}
+
+.row[data-quiet] .pad[data-vel],
+.row[data-quiet] .tile {
+  filter: grayscale(0.85) brightness(0.65);
+}
+
+.pad:focus-visible {
+  outline-offset: 1px;
+}
