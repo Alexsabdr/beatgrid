@@ -5,6 +5,7 @@ import { saveBeat } from '@/lib/library';
 import { encodeSong } from '@/music/codec';
 import { randomLane, seeded } from '@/music/random';
 import { TapTempo } from '@/music/tap';
+import { PATTERN_NAMES, type Pattern } from '@/music/types';
 import { Display } from '@/ui/Display';
 import { Help } from '@/ui/Help';
 import { Icon } from '@/ui/Icon';
@@ -92,6 +93,19 @@ export function App() {
     say(`«${song.name}» сохранён в библиотеку`);
   };
   const saveRef = useRef(save);
+  // a pattern on the machine's own clipboard: copy here, open another pattern, paste
+  const copied = useRef<Pattern | null>(null);
+  const patternClipboard = (copy: boolean) => {
+    const name = PATTERN_NAMES[song.current];
+    if (copy) {
+      copied.current = structuredClone(song.patterns[song.current]);
+      say(`Паттерн ${name} скопирован`);
+    } else if (copied.current) {
+      change({ type: 'paste', pattern: copied.current });
+      say(`Вставлено в паттерн ${name}`);
+    }
+  };
+  const clipboardRef = useRef(patternClipboard);
   const hitRef = useRef(hit);
   const noSoundRef = useRef(noSound);
   const toggleRecordingRef = useRef(toggleRecording);
@@ -99,6 +113,7 @@ export function App() {
   useEffect(() => {
     hitRef.current = hit;
     saveRef.current = save;
+    clipboardRef.current = patternClipboard;
     noSoundRef.current = noSound;
     stepPatternRef.current = stepPattern;
     toggleRecordingRef.current = toggleRecording;
@@ -127,6 +142,9 @@ export function App() {
         toggleRecordingRef.current();
       } else if (!mod && e.code === 'KeyK') {
         toggleMetronomeRef.current();
+      } else if (mod && (e.code === 'KeyC' || e.code === 'KeyV') && !window.getSelection()?.toString()) {
+        e.preventDefault();
+        clipboardRef.current(e.code === 'KeyC');
       } else if (mod && e.code === 'KeyS') {
         e.preventDefault();
         saveRef.current();

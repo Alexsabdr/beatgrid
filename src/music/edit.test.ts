@@ -42,6 +42,16 @@ describe('edit', () => {
     expect(hits(song.patterns[3].lanes.snare)).toEqual([4, 12]);
   });
 
+  it('pastes a copied pattern into the open one, without sharing it', () => {
+    let song = edit(newSong(), { type: 'fill', track: 'kick', every: 4 });
+    const copied = structuredClone(song.patterns[0]);
+    song = edit(song, { type: 'select', pattern: 6 });
+    song = edit(song, { type: 'paste', pattern: copied });
+    expect(hits(song.patterns[6].lanes.kick)).toEqual([0, 4, 8, 12]);
+    song = edit(song, { type: 'step', track: 'kick', step: 0, vel: 0 });
+    expect(hits(song.patterns[0].lanes.kick)).toEqual([0, 4, 8, 12]);
+  });
+
   it('keeps values in range', () => {
     let song = edit(newSong(), { type: 'bpm', bpm: 500 });
     expect(song.bpm).toBe(200);

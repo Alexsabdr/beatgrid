@@ -1,5 +1,15 @@
 import { emptyLane, emptyPattern } from './kit';
-import { BPM_MAX, BPM_MIN, STEPS, SWING_MAX, type Lane, type Song, type Track, type Velocity } from './types';
+import {
+  BPM_MAX,
+  BPM_MIN,
+  STEPS,
+  SWING_MAX,
+  type Lane,
+  type Pattern,
+  type Song,
+  type Track,
+  type Velocity,
+} from './types';
 
 /** Every change to a beat is one of these: the reducer is the only code that edits a song. */
 export type Edit =
@@ -13,6 +23,7 @@ export type Edit =
   | { type: 'name'; name: string }
   | { type: 'select'; pattern: number }
   | { type: 'copy'; from: number; to: number }
+  | { type: 'paste'; pattern: Pattern }
   | { type: 'clear'; track?: string }
   | { type: 'shift'; track: string; by: number }
   | { type: 'fill'; track: string; every: number; offset?: number }
@@ -84,6 +95,14 @@ function change(song: Song, e: Edit): Song {
       const patterns = song.patterns.slice();
       patterns[e.to] = structuredClone(song.patterns[e.from]);
       return { ...song, patterns, current: e.to };
+    }
+    case 'paste': {
+      // only lanes of tracks this song has; the rest of the clipboard is ignored
+      const patterns = song.patterns.slice();
+      const lanes = { ...song.patterns[song.current].lanes };
+      for (const id of Object.keys(lanes)) if (e.pattern.lanes[id]) lanes[id] = structuredClone(e.pattern.lanes[id]);
+      patterns[song.current] = { lanes };
+      return { ...song, patterns };
     }
     case 'clear': {
       if (e.track) return withLane(song, e.track, () => emptyLane());
