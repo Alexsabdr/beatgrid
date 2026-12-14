@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { renderWav } from '@/audio/render';
 import { downloadBlob, fileName } from '@/lib/files';
 import { saveBeat } from '@/lib/library';
+import { loadPrefs, savePrefs } from '@/lib/prefs';
 import { encodeSong } from '@/music/codec';
 import { randomLane, seeded } from '@/music/random';
 import { TapTempo } from '@/music/tap';
@@ -28,7 +29,10 @@ export function App() {
   const beat = useBeat();
   const { song, engine, change, seal, undo, redo } = beat;
   const playhead = usePlayhead(engine);
-  const [selected, setSelected] = useState(song.tracks[0].id);
+  const [prefs] = useState(loadPrefs);
+  const [selected, setSelected] = useState(() =>
+    song.tracks.some((t) => t.id === prefs.track) ? prefs.track : song.tracks[0].id,
+  );
   // a beat that came by link is announced once, so nobody wonders where their own one went
   const [toast, setToast] = useState<string | null>(() =>
     beat.fromLink ? `Открыт бит по ссылке: «${song.name}»` : null,
@@ -37,7 +41,9 @@ export function App() {
   const playing = useSyncExternalStore(engine.subscribe, () => engine.playing);
   const tap = useRef(new TapTempo());
   const [recording, setRecording] = useState(false);
-  const [metronome, setMetronome] = useState(false);
+  const [metronome, setMetronome] = useState(prefs.metronome);
+  useEffect(() => engine.setMetronome(metronome), [engine, metronome]);
+  useEffect(() => savePrefs({ metronome, track: selected }), [metronome, selected]);
   const [library, setLibrary] = useState(false);
   const [help, setHelp] = useState(false);
   const closeHelp = useCallback(() => setHelp(false), []);
@@ -76,7 +82,6 @@ export function App() {
   };
 
   const toggleMetronome = () => {
-    engine.setMetronome(!metronome);
     setMetronome(!metronome);
   };
 
