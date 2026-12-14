@@ -28,7 +28,10 @@ export function App() {
   const { song, engine, change, seal, undo, redo } = beat;
   const playhead = usePlayhead(engine);
   const [selected, setSelected] = useState(song.tracks[0].id);
-  const [toast, setToast] = useState<string | null>(null);
+  // a beat that came by link is announced once, so nobody wonders where their own one went
+  const [toast, setToast] = useState<string | null>(() =>
+    beat.fromLink ? `Открыт бит по ссылке: «${song.name}»` : null,
+  );
   const [exporting, setExporting] = useState(false);
   const playing = useSyncExternalStore(engine.subscribe, () => engine.playing);
   const tap = useRef(new TapTempo());

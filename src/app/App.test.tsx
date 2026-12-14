@@ -31,6 +31,7 @@ describe('App', () => {
     expect(screen.getByLabelText('Название бита')).toHaveValue('Из ссылки');
     expect(pad('Римшот, шаг 7')).toHaveAccessibleName('Римшот, шаг 7: акцент');
     expect(screen.getByRole('slider', { name: 'Темп' })).toHaveAttribute('aria-valuenow', '97');
+    expect(screen.getByText('Открыт бит по ссылке: «Из ссылки»')).toBeInTheDocument();
     await waitFor(() => expect(location.hash).toBe(''));
   });
 
