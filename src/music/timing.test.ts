@@ -33,7 +33,7 @@ describe('timing', () => {
     expect(events).toHaveLength(33);
     expect(events[15]).toMatchObject({ step: 15, pattern: 2 });
     expect(events[16]).toMatchObject({ step: 0, pattern: 5 });
-    expect(events[32]).toMatchObject({ step: 0, pattern: 2 });
+    expect(events[32]).toMatchObject({ step: 0, pattern: 2, bar: 2 });
   });
 
   it('follows a tempo change from the next step on', () => {

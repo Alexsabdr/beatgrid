@@ -13,6 +13,8 @@ export interface StepEvent {
   pattern: number;
   /** On the audio clock, swing included. */
   time: number;
+  /** Bars since Play, counted from 0. */
+  bar: number;
 }
 
 /**
@@ -46,7 +48,12 @@ export class StepClock {
     while (this.gridTime + swingOffset(this.step, swing, duration) < until) {
       const order = this.order();
       const pattern = order[this.bar % order.length] ?? 0;
-      events.push({ step: this.step, pattern, time: this.gridTime + swingOffset(this.step, swing, duration) });
+      events.push({
+        step: this.step,
+        pattern,
+        bar: this.bar,
+        time: this.gridTime + swingOffset(this.step, swing, duration),
+      });
       this.gridTime += duration;
       this.step++;
       if (this.step >= STEPS) {

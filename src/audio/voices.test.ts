@@ -28,9 +28,9 @@ describe('scheduleStep', () => {
     song.patterns[0].lanes.snare.vel[4] = 1;
     song = { ...song };
     const graph = new Graph(fake.asContext(), song);
-    scheduleStep(graph, song, { step: 1, pattern: 0, time: 0.5 });
+    scheduleStep(graph, song, { step: 1, pattern: 0, bar: 0, time: 0.5 });
     expect(fake.started).toHaveLength(0);
-    scheduleStep(graph, song, { step: 0, pattern: 0, time: 0.5 });
+    scheduleStep(graph, song, { step: 0, pattern: 0, bar: 0, time: 0.5 });
     expect(fake.started.length).toBeGreaterThan(0);
     expect(new Set(fake.started.map((s) => s.time))).toEqual(new Set([0.5]));
   });
