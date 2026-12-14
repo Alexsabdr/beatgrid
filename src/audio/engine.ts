@@ -1,0 +1,126 @@
+import { StepClock, type StepEvent } from '@/music/timing';
+import type { Song } from '@/music/types';
+import { Graph } from './graph';
+import { playTrack, scheduleStep } from './schedule';
+
+/** How far ahead hits are booked, and how often the timer wakes to book more. */
+export const LOOKAHEAD = 0.12;
+export const TICK_MS = 25;
+
+export interface Timers {
+  setInterval: (fn: () => void, ms: number) => number;
+  clearInterval: (id: number) => void;
+}
+
+const browserTimers: Timers = {
+  setInterval: (fn, ms) => window.setInterval(fn, ms),
+  clearInterval: (id) => window.clearInterval(id),
+};
+
+/**
+ * Plays the song. A timer, which may run late, only books sounds; the audio clock, which never does,
+ * plays them. The screen asks `now()` each frame which step is sounding, so the light on the grid
+ * follows what you hear, not what was booked a tenth of a second ago.
+ */
+export class Engine {
+  private ctx: AudioContext | null = null;
+  private graph: Graph | null = null;
+  private clock: StepClock | null = null;
+  private timer = 0;
+  /** Booked but maybe not yet heard; drained by `now()`. */
+  private booked: StepEvent[] = [];
+  private current: StepEvent | null = null;
+  private song: Song;
+  playing = false;
+
+  constructor(
+    song: Song,
+    private readonly createContext: () => AudioContext = () => new AudioContext({ latencyHint: 'interactive' }),
+    private readonly timers: Timers = browserTimers,
+  ) {
+    this.song = song;
+  }
+
+  /** Browsers only allow sound after a click: the context is made on first use, not on page load. */
+  private ensure(): { ctx: AudioContext; graph: Graph } {
+    if (!this.ctx || !this.graph) {
+      this.ctx = this.createContext();
+      this.graph = new Graph(this.ctx, this.song);
+    }
+    return { ctx: this.ctx, graph: this.graph };
+  }
+
+  get analyser(): AnalyserNode | null {
+    return this.graph?.analyser ?? null;
+  }
+
+  /** The new song is heard from the next booked step; levels glide there at once. */
+  setSong(song: Song) {
+    this.song = song;
+    this.graph?.apply(song);
+  }
+
+  async start() {
+    if (this.playing) return;
+    const { ctx } = this.ensure();
+    if (ctx.state !== 'running') await ctx.resume();
+    this.playing = true;
+    // a little after now, so the first hit is not booked in the past and clipped
+    this.clock = new StepClock(ctx.currentTime + 0.06, () =>
+      this.song.mode === 'chain' && this.song.chain.length ? this.song.chain : [this.song.current],
+    );
+    this.tick();
+    this.timer = this.timers.setInterval(() => this.tick(), TICK_MS);
+  }
+
+  stop() {
+    if (!this.playing) return;
+    this.playing = false;
+    this.timers.clearInterval(this.timer);
+    this.booked = [];
+    this.current = null;
+    // hits booked ahead would still sound after Stop: dip the master for a moment to cut them
+    if (this.graph && this.ctx) {
+      const g = this.graph.master.gain;
+      const t = this.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setTargetAtTime(0, t, 0.01);
+      g.setTargetAtTime(this.song.master, t + LOOKAHEAD + 0.05, 0.01);
+    }
+  }
+
+  toggle() {
+    return this.playing ? (this.stop(), Promise.resolve()) : this.start();
+  }
+
+  private tick() {
+    if (!this.ctx || !this.graph || !this.clock) return;
+    const events = this.clock.advance(this.ctx.currentTime + LOOKAHEAD, this.song.bpm, this.song.swing);
+    for (const event of events) {
+      scheduleStep(this.graph, this.song, event);
+      this.booked.push(event);
+    }
+  }
+
+  /** The step being heard right now, or null when stopped. */
+  now(): StepEvent | null {
+    if (!this.ctx || !this.playing) return null;
+    const t = this.ctx.currentTime;
+    while (this.booked.length && this.booked[0].time <= t) this.current = this.booked.shift()!;
+    return this.current;
+  }
+
+  /** A pad pressed by hand sounds at once, playing or not. */
+  async audition(trackId: string, vel: 1 | 2 = 2, note = 0) {
+    const { ctx, graph } = this.ensure();
+    if (ctx.state !== 'running') await ctx.resume();
+    playTrack(graph, this.song, trackId, ctx.currentTime + 0.005, vel, note);
+  }
+
+  async close() {
+    this.stop();
+    await this.ctx?.close();
+    this.ctx = null;
+    this.graph = null;
+  }
+}

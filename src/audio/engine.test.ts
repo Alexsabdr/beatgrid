@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { edit } from '@/music/edit';
+import { newSong } from '@/music/kit';
+import { FakeAudioContext } from '@/test/fakeAudio';
+import { Engine, LOOKAHEAD, type Timers } from './engine';
+
+function setup() {
+  const fake = new FakeAudioContext();
+  let tick: (() => void) | null = null;
+  const timers: Timers = {
+    setInterval: (fn) => ((tick = fn), 1),
+    clearInterval: () => (tick = null),
+  };
+  let song = edit(newSong(), { type: 'bpm', bpm: 120 });
+  song = edit(song, { type: 'fill', track: 'kick', every: 4 });
+  const engine = new Engine(song, () => fake.asContext(), timers);
+  /** Lets audio time pass and the timer fire, like a running page would. */
+  const run = (seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.025) {
+      fake.advance(0.025);
+      tick?.();
+    }
+  };
+  return { fake, engine, run, kicks: () => fake.started.filter((s) => s.kind === 'osc').length };
+}
+
+describe('Engine', () => {
+  it('makes no sound and no context until asked to', () => {
+    const { fake, engine } = setup();
+    expect(engine.analyser).toBeNull();
+    expect(fake.started).toHaveLength(0);
+  });
+
+  it('books hits only a short way ahead of the clock', async () => {
+    const { fake, engine, run } = setup();
+    await engine.start();
+    run(1);
+    const latest = Math.max(...fake.started.map((s) => s.time));
+    expect(latest).toBeLessThanOrEqual(fake.currentTime + LOOKAHEAD);
+    // kicks on every beat at 120: half a second apart
+    const times = [...new Set(fake.started.filter((s) => s.kind === 'osc').map((s) => s.time))];
+    expect(times[1] - times[0]).toBeCloseTo(0.5);
+  });
+
+  it('reports the step being heard, not the one booked', async () => {
+    const { engine, run } = setup();
+    await engine.start();
+    expect(engine.now()).toBeNull();
+    run(0.07);
+    expect(engine.now()?.step).toBe(0);
+    run(0.125);
+    expect(engine.now()?.step).toBe(1);
+  });
+
+  it('stops booking on stop', async () => {
+    const { fake, engine, run } = setup();
+    await engine.start();
+    run(0.5);
+    engine.stop();
+    const before = fake.started.length;
+    run(1);
+    expect(fake.started.length).toBe(before);
+    expect(engine.now()).toBeNull();
+  });
+
+  it('plays a pad at once, even when stopped', async () => {
+    const { fake, engine } = setup();
+    await engine.audition('snare');
+    expect(fake.started.length).toBeGreaterThan(0);
+    expect(fake.started[0].time).toBeCloseTo(0.005);
+  });
+});
