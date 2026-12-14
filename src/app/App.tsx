@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { renderWav } from '@/audio/render';
 import { downloadBlob, fileName } from '@/lib/files';
+import { saveBeat } from '@/lib/library';
 import { encodeSong } from '@/music/codec';
 import { randomLane, seeded } from '@/music/random';
 import { TapTempo } from '@/music/tap';
@@ -83,12 +84,18 @@ export function App() {
   const stepPattern = (by: number) =>
     change({ type: 'select', pattern: (song.current + by + song.patterns.length) % song.patterns.length });
   const stepPatternRef = useRef(stepPattern);
+  const save = () => {
+    saveBeat(song);
+    say(`«${song.name}» сохранён в библиотеку`);
+  };
+  const saveRef = useRef(save);
   const hitRef = useRef(hit);
   const noSoundRef = useRef(noSound);
   const toggleRecordingRef = useRef(toggleRecording);
   const toggleMetronomeRef = useRef(toggleMetronome);
   useEffect(() => {
     hitRef.current = hit;
+    saveRef.current = save;
     noSoundRef.current = noSound;
     stepPatternRef.current = stepPattern;
     toggleRecordingRef.current = toggleRecording;
@@ -117,6 +124,9 @@ export function App() {
         toggleRecordingRef.current();
       } else if (!mod && e.code === 'KeyK') {
         toggleMetronomeRef.current();
+      } else if (mod && e.code === 'KeyS') {
+        e.preventDefault();
+        saveRef.current();
       } else if (mod && e.code === 'KeyY') {
         e.preventDefault();
         redo();
