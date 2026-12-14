@@ -208,3 +208,14 @@ button {
     0 0 5px var(--lamp, var(--lamp-green)),
     0 0 10px var(--lamp, var(--lamp-green));
 }
+
+.key .pip[data-blink] {
+  animation: pip-blink 220ms ease-out;
+}
+
+@keyframes pip-blink {
+  from {
+    background: var(--lamp, var(--lamp-green));
+    box-shadow: 0 0 8px var(--lamp, var(--lamp-green));
+  }
+}

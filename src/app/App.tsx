@@ -40,6 +40,7 @@ export function App() {
   const [exporting, setExporting] = useState(false);
   const playing = useSyncExternalStore(engine.subscribe, () => engine.playing);
   const tap = useRef(new TapTempo());
+  const [taps, setTaps] = useState(0);
   const [recording, setRecording] = useState(false);
   const [metronome, setMetronome] = useState(prefs.metronome);
   useEffect(() => engine.setMetronome(metronome), [engine, metronome]);
@@ -216,6 +217,7 @@ export function App() {
   };
 
   const tapTempo = () => {
+    setTaps((n) => n + 1);
     const bpm = tap.current.tap(performance.now());
     if (bpm) {
       change({ type: 'bpm', bpm }, 'tap');
@@ -381,8 +383,18 @@ export function App() {
                 </span>
                 <small>Метроном</small>
               </button>
-              <button type="button" className="key" onClick={tapTempo} title="Стучите в такт, чтобы задать темп">
-                <span>Тап</span>
+              <button
+                type="button"
+                className="key"
+                onClick={tapTempo}
+                title="Стучите в такт, чтобы задать темп"
+                style={{ '--lamp': 'var(--lamp-red)' } as React.CSSProperties}
+              >
+                {/* the lamp blinks on every tap, like the tempo light on a hardware unit */}
+                <span key={taps}>
+                  <i className="pip" data-blink={taps > 0 || undefined} />
+                  Тап
+                </span>
                 <small>Темп</small>
               </button>
             </section>
