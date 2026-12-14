@@ -50,4 +50,14 @@ describe('timing', () => {
     for (let i = 1; i < times.length; i++) expect(times[i]).toBeGreaterThan(times[i - 1]);
     expect(times[1]).toBeCloseTo(0.1875);
   });
+
+  it('switches to another pattern only when the bar is over', () => {
+    let order = [0];
+    const clock = new StepClock(0, () => order);
+    clock.advance(stepDuration(120) * 5 - 0.001, 120, 0);
+    order = [3];
+    const rest = clock.advance(stepDuration(120) * 17 - 0.001, 120, 0);
+    expect(rest.filter((e) => e.pattern === 0).map((e) => e.step)).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(rest[rest.length - 1]).toMatchObject({ step: 0, pattern: 3 });
+  });
 });

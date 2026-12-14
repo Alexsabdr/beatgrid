@@ -27,8 +27,10 @@ export class StepClock {
   /** Where the next step sits on the unswung grid. */
   private gridTime: number;
   private bar = 0;
+  /** The pattern of the bar in progress: fixed at its first step, so a switch waits for the bar to end. */
+  private pattern: number | null = null;
 
-  /** `order` is read at every step, so switching patterns or editing the chain takes effect at the next bar. */
+  /** `order` is read at the start of every bar, so switching patterns or editing the chain waits for the next one. */
   constructor(
     start: number,
     private readonly order: () => number[],
@@ -46,8 +48,11 @@ export class StepClock {
     const events: StepEvent[] = [];
     const duration = stepDuration(bpm);
     while (this.gridTime + swingOffset(this.step, swing, duration) < until) {
-      const order = this.order();
-      const pattern = order[this.bar % order.length] ?? 0;
+      if (this.step === 0 || this.pattern === null) {
+        const order = this.order();
+        this.pattern = order[this.bar % order.length] ?? 0;
+      }
+      const pattern = this.pattern;
       events.push({
         step: this.step,
         pattern,
