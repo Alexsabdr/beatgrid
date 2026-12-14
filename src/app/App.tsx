@@ -239,6 +239,10 @@ export function App() {
     <div className={styles.desk}>
       <div className={styles.machine}>
         <div className={styles.plate}>
+          {/* four countersunk screws hold the plate to the case */}
+          {['tl', 'tr', 'bl', 'br'].map((corner) => (
+            <i key={corner} className={styles.screw} data-corner={corner} aria-hidden="true" />
+          ))}
           <header className={styles.top}>
             <div className={styles.brand}>
               <span className={styles.logo}>beatgrid</span>
