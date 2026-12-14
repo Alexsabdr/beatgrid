@@ -5,6 +5,7 @@ import { encodeSong } from '@/music/codec';
 import { randomLane, seeded } from '@/music/random';
 import { TapTempo } from '@/music/tap';
 import { Display } from '@/ui/Display';
+import { Help } from '@/ui/Help';
 import { Icon } from '@/ui/Icon';
 import { Inspector } from '@/ui/Inspector';
 import { Knob } from '@/ui/Knob';
@@ -33,6 +34,8 @@ export function App() {
   const [recording, setRecording] = useState(false);
   const [metronome, setMetronome] = useState(false);
   const [library, setLibrary] = useState(false);
+  const [help, setHelp] = useState(false);
+  const closeHelp = useCallback(() => setHelp(false), []);
   const closeLibrary = useCallback(() => setLibrary(false), []);
   const [flash, setFlash] = useState<{ track: string; n: number } | null>(null);
 
@@ -75,18 +78,23 @@ export function App() {
   }, [song.name]);
 
   // the key handler is set up once; it reaches the latest closures through these
+  const stepPattern = (by: number) =>
+    change({ type: 'select', pattern: (song.current + by + song.patterns.length) % song.patterns.length });
+  const stepPatternRef = useRef(stepPattern);
   const hitRef = useRef(hit);
   const toggleRecordingRef = useRef(toggleRecording);
   const toggleMetronomeRef = useRef(toggleMetronome);
   useEffect(() => {
     hitRef.current = hit;
+    stepPatternRef.current = stepPattern;
     toggleRecordingRef.current = toggleRecording;
     toggleMetronomeRef.current = toggleMetronome;
   });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (typing(e.target)) return;
+      // with the key card open, keys belong to it
+      if (typing(e.target) || document.querySelector('dialog[open]')) return;
       const mod = e.metaKey || e.ctrlKey;
       if (e.code === 'Space' && !mod) {
         e.preventDefault();
@@ -97,6 +105,10 @@ export function App() {
         else undo();
       } else if (!mod && !e.altKey && /^Digit[1-8]$/.test(e.code)) {
         if (!e.repeat) hitRef.current(Number(e.code.slice(5)) - 1, e.shiftKey);
+      } else if (e.key === '?') {
+        setHelp(true);
+      } else if (!mod && (e.code === 'BracketLeft' || e.code === 'BracketRight')) {
+        stepPatternRef.current(e.code === 'BracketLeft' ? -1 : 1);
       } else if (!mod && e.code === 'KeyR') {
         toggleRecordingRef.current();
       } else if (!mod && e.code === 'KeyK') {
@@ -385,8 +397,12 @@ export function App() {
         </div>
       </div>
       <p className={styles.caption}>
-        Звуки синтезируются в браузере, сэмплов нет. Пробел — пуск, 1–8 — играть дорожки, R — запись.
+        Звуки синтезируются в браузере, сэмплов нет. Пробел — пуск, 1–8 — играть дорожки, R — запись.{' '}
+        <button type="button" className={styles.helpLink} onClick={() => setHelp(true)}>
+          Все клавиши
+        </button>
       </p>
+      {help && <Help onClose={closeHelp} />}
       <Toast text={toast} />
     </div>
   );

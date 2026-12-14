@@ -204,6 +204,15 @@
   color: #6c665c;
 }
 
+.helpLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (max-width: 1180px) {
   .deck {
     grid-template-columns: 1fr;
