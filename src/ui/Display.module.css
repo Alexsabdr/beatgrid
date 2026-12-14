@@ -132,8 +132,7 @@
 }
 
 .scopeCell {
-  flex: 1;
-  min-width: 90px;
+  width: 150px;
   padding: 0 4px;
 }
 
