@@ -288,12 +288,6 @@ export function App() {
                 </span>
                 <small>Повтор</small>
               </button>
-              <button type="button" className="key" onClick={randomBeat} aria-label="Случайный бит">
-                <span>
-                  <Icon name="dice" size={16} />
-                </span>
-                <small>Случайно</small>
-              </button>
               <button type="button" className="key" onClick={share} aria-label="Скопировать ссылку на бит">
                 <span>
                   <Icon name="link" size={16} />
