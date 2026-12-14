@@ -215,3 +215,11 @@ export const VOICES: Record<VoiceKind, Voice> = {
   rim: safe(rim),
   bass: safe(bass),
 };
+
+/** The metronome's tick: a short sine blip, higher on the first beat of the bar. Never exported. */
+export function click(ctx: BaseAudioContext, out: AudioNode, time: number, downbeat: boolean) {
+  const env = envelope(ctx, out, time, downbeat ? 0.5 : 0.3, 0.03, 0.001);
+  const osc = tone(ctx, 'sine', time, time + 0.06);
+  osc.frequency.value = downbeat ? 1760 : 1320;
+  osc.connect(env);
+}

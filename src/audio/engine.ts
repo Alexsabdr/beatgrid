@@ -2,6 +2,7 @@ import { StepClock, type StepEvent } from '@/music/timing';
 import type { Song } from '@/music/types';
 import { Graph } from './graph';
 import { playTrack, scheduleStep } from './schedule';
+import { click } from './voices';
 
 /** How far ahead hits are booked, and how often the timer wakes to book more. */
 export const LOOKAHEAD = 0.12;
@@ -37,6 +38,8 @@ export class Engine {
   private current: StepEvent | null = null;
   private song: Song;
   playing = false;
+  /** A click on every beat while playing; heard only here, never in the export. */
+  metronome = false;
   private listeners = new Set<() => void>();
 
   /** Told when playback starts or stops, for the Play key's light. */
@@ -118,6 +121,7 @@ export class Engine {
     const events = this.clock.advance(this.ctx.currentTime + ahead, this.song.bpm, this.song.swing);
     for (const event of events) {
       scheduleStep(this.graph, this.song, event);
+      if (this.metronome && event.step % 4 === 0) click(this.ctx, this.ctx.destination, event.time, event.step === 0);
       this.booked.push(event);
     }
   }
@@ -128,6 +132,19 @@ export class Engine {
     const t = this.ctx.currentTime;
     while (this.booked.length && this.booked[0].time <= t) this.current = this.booked.shift()!;
     return this.current;
+  }
+
+  /**
+   * Where a hit played by hand right now belongs: the step sounding, or the next one if that is nearer.
+   * Recording snaps to it, so a slightly early tap lands on the beat it was meant for.
+   */
+  nearestStep(): StepEvent | null {
+    if (!this.ctx || !this.playing) return null;
+    const t = this.ctx.currentTime;
+    const current = this.now();
+    const next = this.booked[0];
+    if (!current) return next ?? null;
+    return next && next.time - t < t - current.time ? next : current;
   }
 
   /** A pad pressed by hand sounds at once, playing or not. */

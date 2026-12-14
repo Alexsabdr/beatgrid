@@ -85,4 +85,27 @@ describe('Engine', () => {
     expect(latest).toBeGreaterThan(LOOKAHEAD);
     expect(latest).toBeLessThanOrEqual(HIDDEN_LOOKAHEAD);
   });
+
+  it('snaps a hand-played hit to the nearer step', async () => {
+    const { engine, run } = setup();
+    await engine.start();
+    // steps at 0.06, 0.185, 0.31…; at 0.1 the first is nearer, at 0.15 the second
+    run(0.1);
+    expect(engine.nearestStep()?.step).toBe(0);
+    run(0.05);
+    expect(engine.nearestStep()?.step).toBe(1);
+  });
+
+  it('adds a tick on every beat with the metronome on', async () => {
+    const oscillators = async (metronome: boolean) => {
+      const { fake, engine, run } = setup();
+      engine.metronome = metronome;
+      await engine.start();
+      run(2);
+      return fake.started.filter((s) => s.kind === 'osc').length;
+    };
+    const plain = await oscillators(false);
+    // two seconds at 120 are four beats, plus the one booked ahead
+    expect((await oscillators(true)) - plain).toBe(5);
+  });
 });
