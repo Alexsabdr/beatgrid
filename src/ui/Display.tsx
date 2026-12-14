@@ -18,6 +18,7 @@ function DragValue({
   value,
   min,
   max,
+  reset,
   text,
   onChange,
   onCommit,
@@ -27,6 +28,8 @@ function DragValue({
   value: number;
   min: number;
   max: number;
+  /** Where a double click sends it back to. */
+  reset: number;
   text: string;
   onChange: (v: number) => void;
   onCommit: () => void;
@@ -44,7 +47,7 @@ function DragValue({
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={text}
-      title="Тяните вверх или вниз"
+      title="Тяните вверх или вниз; двойной щелчок — сброс"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         drag.current = { y: e.clientY, value };
@@ -56,6 +59,10 @@ function DragValue({
       }}
       onPointerUp={() => {
         drag.current = null;
+        onCommit();
+      }}
+      onDoubleClick={() => {
+        set(reset);
         onCommit();
       }}
       onWheel={(e) => {
@@ -107,6 +114,7 @@ export function Display({ song, playhead, onTempo, onSwing, onCommit }: Props) {
           value={song.bpm}
           min={BPM_MIN}
           max={BPM_MAX}
+          reset={120}
           text={`${song.bpm} ударов в минуту`}
           onChange={onTempo}
           onCommit={onCommit}
@@ -118,6 +126,7 @@ export function Display({ song, playhead, onTempo, onSwing, onCommit }: Props) {
           value={swing}
           min={0}
           max={SWING_MAX * 100}
+          reset={0}
           text={`${swing}%`}
           onChange={(v) => onSwing(v / 100)}
           onCommit={onCommit}
