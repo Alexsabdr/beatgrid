@@ -22,6 +22,9 @@ export const TRACK_NAMES: Record<VoiceKind, string> = {
   bass: 'Бас',
 };
 
+/** Voices whose steps carry a note: the bass plays lines, the tom plays fills that climb or fall. */
+export const PITCHED = new Set<VoiceKind>(['bass', 'tom']);
+
 export function defaultTracks(): Track[] {
   return TRACKS.map(([id, voice, color]) => ({
     id,

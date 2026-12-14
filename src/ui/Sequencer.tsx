@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { Edit } from '@/music/edit';
 import { audible } from '@/music/edit';
 import type { StepEvent } from '@/music/timing';
+import { PITCHED } from '@/music/kit';
 import { STEPS, type Song, type Velocity } from '@/music/types';
 import { VoiceIcon } from './Icon';
 import styles from './Sequencer.module.css';
@@ -177,7 +178,7 @@ export function Sequencer({ song, playhead, selected, onSelect, change, seal, au
                     {Array.from({ length: 4 }, (_, i) => {
                       const step = beat * 4 + i;
                       const vel = lane.vel[step];
-                      const note = track.voice === 'bass' && vel ? lane.note[step] : 0;
+                      const note = PITCHED.has(track.voice) && vel ? lane.note[step] : 0;
                       return (
                         <button
                           key={step}

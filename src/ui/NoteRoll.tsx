@@ -8,20 +8,22 @@ const ROWS = Array.from({ length: 13 }, (_, i) => 12 - i);
 export const noteName = (n: number) => NAMES[((n % 12) + 12) % 12] + (n >= 12 ? '²' : '');
 
 /**
- * A small piano roll for the bass: a column per step, a row per semitone. Click to put a note there,
+ * A small piano roll for a pitched track: a column per step, a row per semitone. Click to put a note there,
  * click the same cell again to rest.
  */
 export function NoteRoll({
   lane,
   color,
+  label,
   onSet,
 }: {
   lane: Lane;
   color: string;
+  label: string;
   onSet: (step: number, note: number, on: boolean) => void;
 }) {
   return (
-    <div className={styles.roll} style={{ '--pad': color } as React.CSSProperties} role="grid" aria-label="Ноты баса">
+    <div className={styles.roll} style={{ '--pad': color } as React.CSSProperties} role="grid" aria-label={label}>
       {ROWS.map((note) => (
         <div
           key={note}

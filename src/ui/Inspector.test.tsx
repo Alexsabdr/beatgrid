@@ -47,12 +47,14 @@ describe('Inspector', () => {
     expect(screen.getByRole('button', { name: 'Очистить дорожку' })).toBeDisabled();
   });
 
-  it('shows the note roll for the bass only and plays the note you set', () => {
+  it('shows the note roll for pitched tracks only and plays the note you set', () => {
     const audition = vi.fn();
     const { unmount } = render(<Harness track="kick" />);
-    expect(screen.queryByRole('grid', { name: 'Ноты баса' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     unmount();
+    render(<Harness track="tom" />).unmount();
     render(<Harness track="bass" audition={audition} />);
+    expect(screen.getByRole('grid', { name: 'Ноты: Бас' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('gridcell', { name: 'Шаг 3, E' }));
     expect(screen.getByTestId('notes')).toHaveTextContent(/^0,0,7,/);
     expect(screen.getByTestId('lane')).toHaveTextContent('0010000000000000');

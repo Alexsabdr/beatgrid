@@ -1,4 +1,5 @@
 import type { Edit } from '@/music/edit';
+import { PITCHED } from '@/music/kit';
 import { randomLane, seeded } from '@/music/random';
 import type { Song } from '@/music/types';
 import { Icon } from './Icon';
@@ -161,8 +162,9 @@ export function Inspector({ song, track: id, change, seal, audition }: Props) {
 
       <p className={styles.count}>{hitsText(hits)} в паттерне</p>
 
-      {track.voice === 'bass' && (
+      {PITCHED.has(track.voice) && (
         <NoteRoll
+          label={`Ноты: ${track.name}`}
           lane={lane}
           color={track.color}
           onSet={(step, note, on) => {
