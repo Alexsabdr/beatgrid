@@ -2,25 +2,14 @@ import { useRef } from 'react';
 import type { StepEvent } from '@/music/timing';
 import { BPM_MAX, BPM_MIN, PATTERN_NAMES, SWING_MAX, type Song } from '@/music/types';
 import styles from './Display.module.css';
-import { Scope } from './Scope';
+import { Segments } from './Segments';
 
 interface Props {
   song: Song;
   playhead: StepEvent | null;
-  analyser: AnalyserNode | null;
   onTempo: (bpm: number) => void;
   onSwing: (swing: number) => void;
   onCommit: () => void;
-  onTap: () => void;
-}
-
-/** Digits over their own unlit segments, like a real display: "8" ghosts sit behind every figure. */
-function Digits({ value, width, ghost = '8' }: { value: string; width: number; ghost?: string }) {
-  return (
-    <span className={styles.digits} data-ghost={ghost.repeat(width)}>
-      {value.padStart(width, ' ')}
-    </span>
-  );
 }
 
 /** A number you turn by dragging up and down on it, as on a hardware display. */
@@ -29,7 +18,6 @@ function DragValue({
   value,
   min,
   max,
-  step,
   text,
   onChange,
   onCommit,
@@ -39,14 +27,13 @@ function DragValue({
   value: number;
   min: number;
   max: number;
-  step: number;
   text: string;
   onChange: (v: number) => void;
   onCommit: () => void;
   children: React.ReactNode;
 }) {
   const drag = useRef<{ y: number; value: number } | null>(null);
-  const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
+  const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v))));
   return (
     <div
       className={styles.drag}
@@ -57,28 +44,29 @@ function DragValue({
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={text}
+      title="Тяните вверх или вниз"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         drag.current = { y: e.clientY, value };
       }}
       onPointerMove={(e) => {
         if (!drag.current) return;
-        // one step per 4 px; Shift for fine work
-        set(drag.current.value + ((drag.current.y - e.clientY) / (e.shiftKey ? 16 : 4)) * step);
+        // one unit per 4 px; Shift for fine work
+        set(drag.current.value + (drag.current.y - e.clientY) / (e.shiftKey ? 16 : 4));
       }}
       onPointerUp={() => {
         drag.current = null;
         onCommit();
       }}
       onWheel={(e) => {
-        set(value + (e.deltaY < 0 ? step : -step));
+        set(value + (e.deltaY < 0 ? 1 : -1));
         onCommit();
       }}
       onKeyDown={(e) => {
         const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key];
         if (by === undefined) return;
         e.preventDefault();
-        set(value + by * step * (e.shiftKey ? 10 : 1));
+        set(value + by * (e.shiftKey ? 10 : 1));
         onCommit();
       }}
     >
@@ -87,88 +75,58 @@ function DragValue({
   );
 }
 
-export function Display({ song, playhead, analyser, onTempo, onSwing, onCommit, onTap }: Props) {
+/**
+ * The LED display: position, tempo, swing and pattern behind one strip of smoked glass. The captions are
+ * printed on the panel above the window, the way a real front panel is laid out.
+ */
+export function Display({ song, playhead, onTempo, onSwing, onCommit }: Props) {
   const bar = playhead ? playhead.bar + 1 : 1;
   const beat = playhead ? Math.floor(playhead.step / 4) + 1 : 1;
-  const sixteenth = playhead ? (playhead.step % 4) + 1 : 1;
-  const playing = playhead?.pattern ?? song.current;
-  const chainPos = playhead && song.mode === 'chain' ? playhead.bar % song.chain.length : -1;
+  const step = playhead ? (playhead.step % 4) + 1 : 1;
+  const pattern = PATTERN_NAMES[playhead?.pattern ?? song.current];
+  const swing = Math.round(song.swing * 100);
 
   return (
-    <div className={styles.display} data-playing={playhead ? true : undefined}>
-      <div className={styles.cell}>
-        <span className={styles.caption}>Такт · доля · шаг</span>
-        <span className={styles.big} aria-label={`Такт ${bar}, доля ${beat}, шаг ${sixteenth}`}>
-          <Digits value={String(bar).padStart(3, '0')} width={3} />
-          <i className={styles.dot} />
-          <Digits value={String(beat)} width={1} />
-          <i className={styles.dot} />
-          <Digits value={String(sixteenth)} width={1} />
-        </span>
+    <div className={styles.display}>
+      <div className={styles.captions} aria-hidden="true">
+        <span style={{ gridColumn: 'pos' }}>Такт · доля · шаг</span>
+        <span style={{ gridColumn: 'tempo' }}>Темп</span>
+        <span style={{ gridColumn: 'swing' }}>Свинг</span>
+        <span style={{ gridColumn: 'pattern' }}>{song.mode === 'chain' ? 'Песня' : 'Паттерн'}</span>
       </div>
-
-      <div className={styles.cell}>
-        <span className={styles.caption}>
-          Темп
-          <button type="button" className={styles.tap} onClick={onTap} title="Стучите в такт, чтобы задать темп">
-            Тап
-          </button>
+      <div className={styles.glass}>
+        <span className={styles.pos}>
+          <Segments text={String(bar % 1000).padStart(3, '0')} label={`Такт ${bar}, доля ${beat}, шаг ${step}`} />
+          <i className={styles.point} />
+          <Segments text={String(beat)} />
+          <i className={styles.point} />
+          <Segments text={String(step)} />
         </span>
         <DragValue
           label="Темп"
           value={song.bpm}
           min={BPM_MIN}
           max={BPM_MAX}
-          step={1}
           text={`${song.bpm} ударов в минуту`}
           onChange={onTempo}
           onCommit={onCommit}
         >
-          <span className={styles.big}>
-            <Digits value={String(song.bpm)} width={3} />
-          </span>
+          <Segments text={String(song.bpm).padStart(3, ' ')} />
         </DragValue>
-      </div>
-
-      <div className={styles.cell}>
-        <span className={styles.caption}>Свинг</span>
         <DragValue
           label="Свинг"
-          value={Math.round(song.swing * 100)}
+          value={swing}
           min={0}
           max={SWING_MAX * 100}
-          step={1}
-          text={`${Math.round(song.swing * 100)}%`}
+          text={`${swing}%`}
           onChange={(v) => onSwing(v / 100)}
           onCommit={onCommit}
         >
-          <span className={styles.mid}>
-            <Digits value={String(Math.round(song.swing * 100))} width={2} />
-            <small>%</small>
-          </span>
+          <Segments text={String(swing).padStart(2, '0')} />
         </DragValue>
-      </div>
-
-      <div className={styles.cell}>
-        <span className={styles.caption}>{song.mode === 'chain' ? 'Песня' : 'Паттерн'}</span>
-        {song.mode === 'chain' ? (
-          <span className={styles.chain} aria-label={`Цепочка: ${song.chain.map((p) => PATTERN_NAMES[p]).join(', ')}`}>
-            {song.chain.slice(0, 12).map((p, i) => (
-              <b key={i} data-on={i === chainPos || undefined}>
-                {PATTERN_NAMES[p]}
-              </b>
-            ))}
-            {song.chain.length > 12 && <b>…</b>}
-          </span>
-        ) : (
-          <span className={styles.big}>
-            <Digits value={PATTERN_NAMES[playing]} width={1} />
-          </span>
-        )}
-      </div>
-
-      <div className={`${styles.cell} ${styles.scopeCell}`}>
-        <Scope analyser={analyser} active={!!playhead} />
+        <span className={styles.pattern}>
+          <Segments text={pattern} label={`Паттерн ${pattern}`} />
+        </span>
       </div>
     </div>
   );
