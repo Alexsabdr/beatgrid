@@ -15,22 +15,15 @@ interface Props {
   /** End of a turn: one undo step per turn, however many values it passed through. */
   onCommit?: () => void;
   size?: number;
-  color?: string;
   /** Pan knobs light up from the middle, not from the left. */
   bipolar?: boolean;
 }
 
 const SWEEP = 270;
 const START = -135;
-
-function arc(r: number, from: number, to: number) {
-  const point = (deg: number) => {
-    const rad = ((deg - 90) * Math.PI) / 180;
-    return `${(r * Math.cos(rad)).toFixed(2)} ${(r * Math.sin(rad)).toFixed(2)}`;
-  };
-  const [a, b] = from < to ? [from, to] : [to, from];
-  return `M ${point(a)} A ${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${point(b)}`;
-}
+const TICKS = Array.from({ length: 11 }, (_, i) => i);
+/** Knurling on the cap's edge, every 15 degrees. */
+const GRIP = Array.from({ length: 24 }, (_, i) => i * 15);
 
 /**
  * A rotary control. Dragging up turns it right; Shift makes the drag fine. The wheel and arrow keys step
@@ -47,15 +40,12 @@ export function Knob({
   onChange,
   onCommit,
   size = 44,
-  color = 'var(--accent)',
   bipolar,
 }: Props) {
-  const id = useId();
+  const id = useId().replace(/:/g, '');
   const drag = useRef<{ y: number; value: number } | null>(null);
   const share = (value - min) / (max - min);
   const angle = START + share * SWEEP;
-  const zero = bipolar ? START + ((0 - min) / (max - min)) * SWEEP : START;
-  const r = 16;
 
   const set = (v: number) => {
     const snapped = Math.round(Math.min(max, Math.max(min, v)) / step) * step;
@@ -63,7 +53,7 @@ export function Knob({
   };
 
   return (
-    <div className={styles.knob} style={{ '--knob': color } as React.CSSProperties}>
+    <div className={styles.knob}>
       <div
         role="slider"
         tabIndex={0}
@@ -119,11 +109,31 @@ export function Knob({
           onCommit?.();
         }}
       >
-        <svg viewBox="-22 -22 44 44" aria-hidden="true">
-          <path d={arc(r + 3.5, START, START + SWEEP)} className={styles.track} />
-          {Math.abs(angle - zero) > 0.5 && <path d={arc(r + 3.5, zero, angle)} className={styles.fill} />}
-          <circle r={r - 1} className={styles.cap} />
-          <line y1={-(r - 4)} y2={-(r - 10)} transform={`rotate(${angle})`} className={styles.pointer} />
+        <svg viewBox="-24 -24 48 48" aria-hidden="true">
+          {/* the scale is printed on the panel, so it does not turn with the cap */}
+          {TICKS.map((t) => (
+            <line
+              key={t}
+              y1={-21}
+              y2={t === 0 || t === 10 || (bipolar && t === 5) ? -17.5 : -19}
+              transform={`rotate(${START + (t / 10) * SWEEP})`}
+              className={styles.tick}
+            />
+          ))}
+          <g transform={`rotate(${angle})`}>
+            <circle r={15} className={styles.skirt} />
+            {GRIP.map((g) => (
+              <line key={g} y1={-15} y2={-13.2} transform={`rotate(${g})`} className={styles.grip} />
+            ))}
+            <circle r={11.5} fill={`url(#${id}-cap)`} className={styles.cap} />
+            <line y1={-14.5} y2={-7} className={styles.pointer} />
+          </g>
+          <defs>
+            <radialGradient id={`${id}-cap`} cx="40%" cy="30%" r="80%">
+              <stop offset="0" stopColor="#4a4641" />
+              <stop offset="1" stopColor="#1f1d1b" />
+            </radialGradient>
+          </defs>
         </svg>
       </div>
       <span id={id} className={styles.label}>

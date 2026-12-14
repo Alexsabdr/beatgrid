@@ -1,8 +1,8 @@
 .knob {
   display: grid;
   justify-items: center;
-  gap: 2px;
-  min-width: 52px;
+  gap: 1px;
+  min-width: 54px;
   user-select: none;
 }
 
@@ -13,53 +13,51 @@
 }
 
 .dial svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-.track {
-  fill: none;
-  stroke: var(--well);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.fill {
-  fill: none;
-  stroke: var(--knob);
-  stroke-width: 3;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--knob) 60%, transparent));
-}
-
-/* a machined cap: lighter at the top, a hairline rim */
-.cap {
-  fill: #2e3036;
-  stroke: #3b3e45;
+.tick {
+  stroke: var(--ink);
   stroke-width: 1;
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 55%));
+  stroke-linecap: round;
+}
+
+.skirt {
+  fill: #16140f;
+  filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 35%)) drop-shadow(0 4px 5px rgb(0 0 0 / 18%));
+}
+
+.grip {
+  stroke: rgb(255 255 255 / 13%);
+  stroke-width: 0.9;
+}
+
+.cap {
+  stroke: rgb(255 255 255 / 10%);
+  stroke-width: 0.6;
 }
 
 .pointer {
-  stroke: var(--ink);
-  stroke-width: 2.2;
+  stroke: #f3efe6;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
 .label {
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 650;
+  font-stretch: 80%;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink);
 }
 
 .value {
-  font: 500 11px var(--mono);
+  font: 500 10.5px var(--mono);
   color: var(--ink-soft);
   min-height: 1.3em;
-}
-
-.dial:focus-visible {
-  outline-offset: 4px;
 }
