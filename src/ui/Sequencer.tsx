@@ -57,7 +57,12 @@ export function Sequencer({ song, playhead, selected, onSelect, change, seal, au
   };
 
   return (
-    <section className={styles.sequencer} aria-label={`Паттерн ${'ABCDEFGH'[song.current]}`}>
+    <section
+      className={styles.sequencer}
+      // swing is visible too: every second key leans late by the same share of a step
+      style={{ '--swing': song.swing } as React.CSSProperties}
+      aria-label={`Паттерн ${'ABCDEFGH'[song.current]}`}
+    >
       <div className={styles.ruler} aria-hidden="true">
         <span className={styles.rulerHead}>Дорожка</span>
         {BEATS.map((beat) => (

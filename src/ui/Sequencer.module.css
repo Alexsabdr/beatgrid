@@ -209,6 +209,10 @@
   gap: 7px;
 }
 
+.steps .pad:nth-child(even) {
+  translate: calc(var(--swing, 0) * 7px) 0;
+}
+
 /* pale rubber keys that sit up off the plate and go down when pressed */
 .pad {
   position: relative;
