@@ -6,6 +6,11 @@ import { playTrack, scheduleStep } from './schedule';
 /** How far ahead hits are booked, and how often the timer wakes to book more. */
 export const LOOKAHEAD = 0.12;
 export const TICK_MS = 25;
+/**
+ * A hidden tab gets its timers slowed to about once a second. Booking a second and a half ahead then keeps
+ * the beat going without gaps; edits are heard a little later, but nobody is editing a tab they cannot see.
+ */
+export const HIDDEN_LOOKAHEAD = 1.5;
 
 export interface Timers {
   setInterval: (fn: () => void, ms: number) => number;
@@ -48,6 +53,7 @@ export class Engine {
     song: Song,
     private readonly createContext: () => AudioContext = () => new AudioContext({ latencyHint: 'interactive' }),
     private readonly timers: Timers = browserTimers,
+    private readonly hidden: () => boolean = () => document.hidden,
   ) {
     this.song = song;
   }
@@ -108,7 +114,8 @@ export class Engine {
 
   private tick() {
     if (!this.ctx || !this.graph || !this.clock) return;
-    const events = this.clock.advance(this.ctx.currentTime + LOOKAHEAD, this.song.bpm, this.song.swing);
+    const ahead = this.hidden() ? HIDDEN_LOOKAHEAD : LOOKAHEAD;
+    const events = this.clock.advance(this.ctx.currentTime + ahead, this.song.bpm, this.song.swing);
     for (const event of events) {
       scheduleStep(this.graph, this.song, event);
       this.booked.push(event);

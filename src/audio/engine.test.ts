@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { edit } from '@/music/edit';
 import { newSong } from '@/music/kit';
 import { FakeAudioContext } from '@/test/fakeAudio';
-import { Engine, LOOKAHEAD, type Timers } from './engine';
+import { Engine, HIDDEN_LOOKAHEAD, LOOKAHEAD, type Timers } from './engine';
 
-function setup() {
+function setup(hidden = false) {
   const fake = new FakeAudioContext();
   let tick: (() => void) | null = null;
   const timers: Timers = {
@@ -13,7 +13,12 @@ function setup() {
   };
   let song = edit(newSong(), { type: 'bpm', bpm: 120 });
   song = edit(song, { type: 'fill', track: 'kick', every: 4 });
-  const engine = new Engine(song, () => fake.asContext(), timers);
+  const engine = new Engine(
+    song,
+    () => fake.asContext(),
+    timers,
+    () => hidden,
+  );
   /** Lets audio time pass and the timer fire, like a running page would. */
   const run = (seconds: number) => {
     for (let t = 0; t < seconds; t += 0.025) {
@@ -71,5 +76,13 @@ describe('Engine', () => {
     await engine.audition('snare');
     expect(fake.started.length).toBeGreaterThan(0);
     expect(fake.started[0].time).toBeCloseTo(0.005);
+  });
+
+  it('books further ahead in a hidden tab, where timers fire about once a second', async () => {
+    const { fake, engine } = setup(true);
+    await engine.start();
+    const latest = Math.max(...fake.started.map((s) => s.time));
+    expect(latest).toBeGreaterThan(LOOKAHEAD);
+    expect(latest).toBeLessThanOrEqual(HIDDEN_LOOKAHEAD);
   });
 });
