@@ -7,14 +7,14 @@
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 500px at 50% -200px, #1d1f24 0%, transparent 70%), var(--bg);
+  background: radial-gradient(1400px 700px at 50% 30%, #d8d3c9 0%, transparent 70%), var(--desk);
   color: var(--ink);
-  font: 14px/1.4 var(--font);
+  font: 14px/1.35 var(--font);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
@@ -32,7 +32,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #2f6fd6;
   outline-offset: 2px;
 }
 
@@ -52,4 +52,159 @@ button {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.segments {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.seg-on {
+  fill: var(--led);
+  filter: drop-shadow(0 0 1.2px rgb(255 74 50 / 90%)) drop-shadow(0 0 4px rgb(255 74 50 / 45%));
+}
+
+.seg-off {
+  fill: var(--led-off);
+}
+
+.meter {
+  display: grid;
+  gap: 2px;
+  padding: 4px 3px;
+  border-radius: 3px;
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 70%),
+    0 1px 0 var(--plate-edge);
+}
+
+.meter i {
+  display: block;
+  width: 10px;
+  height: 3px;
+  border-radius: 1px;
+  background: #2c1a14;
+}
+
+.meter i[data-zone='green'][data-on] {
+  background: var(--lamp-green);
+  box-shadow: 0 0 4px var(--lamp-green);
+}
+
+.meter i[data-zone='amber'][data-on] {
+  background: var(--lamp-amber);
+  box-shadow: 0 0 4px var(--lamp-amber);
+}
+
+.meter i[data-zone='red'][data-on] {
+  background: var(--lamp-red);
+  box-shadow: 0 0 4px var(--lamp-red);
+}
+
+/*
+ * A section of the front panel: a thin printed outline with its name set into the top line,
+ * as on synthesizer panels. The name is a real heading for screen readers.
+ */
+.frame {
+  position: relative;
+  margin: 0;
+  padding: 16px 14px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+}
+
+.frame > .legend {
+  position: absolute;
+  top: -7px;
+  left: 10px;
+  margin: 0;
+  padding: 0 6px;
+  background: var(--plate);
+  font-size: 9.5px;
+  line-height: 13px;
+  font-weight: 700;
+  font-stretch: 80%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* a small rectangular key with its name printed under it */
+.key {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.key > span:first-child {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--key), var(--key-low));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    0 3px 0 var(--key-side),
+    0 4px 5px rgb(60 50 40 / 22%);
+  transition:
+    transform 70ms,
+    box-shadow 70ms;
+}
+
+.key.dark > span:first-child {
+  background: linear-gradient(180deg, var(--key-dark), var(--key-dark-low));
+  color: #e9e3d8;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    0 3px 0 #151311,
+    0 4px 5px rgb(0 0 0 / 25%);
+}
+
+.key:active:not(:disabled) > span:first-child {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%),
+    0 1px 0 var(--key-side);
+}
+
+.key > small {
+  font-size: 9px;
+  font-weight: 650;
+  font-stretch: 80%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.key:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* a lamp above a key, lit by [data-on] on the key */
+.key .pip {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #6b6156;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 50%);
+}
+
+.key[data-on] .pip {
+  background: var(--lamp, var(--lamp-green));
+  box-shadow:
+    0 0 5px var(--lamp, var(--lamp-green)),
+    0 0 10px var(--lamp, var(--lamp-green));
 }
