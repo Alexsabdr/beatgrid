@@ -64,3 +64,24 @@
 .drag:focus-visible {
   outline-offset: 0;
 }
+
+@media (max-width: 720px) {
+  .display {
+    --cols: [pos] 132px [tempo] 62px [swing] 46px [pattern] 28px;
+  }
+
+  .glass {
+    height: 40px;
+    padding: 0 10px;
+  }
+
+  .captions {
+    padding: 0 10px;
+    font-size: 8.5px;
+  }
+
+  .glass svg {
+    height: 21px;
+    width: auto;
+  }
+}

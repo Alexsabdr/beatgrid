@@ -282,3 +282,23 @@
 .row[data-quiet] .label {
   color: var(--ink-faint);
 }
+
+@media (max-width: 720px) {
+  .sequencer {
+    min-width: 620px;
+  }
+
+  .ruler,
+  .row {
+    grid-template-columns: 128px repeat(4, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+
+  .name svg {
+    display: none;
+  }
+
+  .toggle {
+    width: 22px;
+  }
+}
