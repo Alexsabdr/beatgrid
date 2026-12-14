@@ -2,7 +2,7 @@ import { StepClock, stepDuration } from '@/music/timing';
 import { STEPS, type Song } from '@/music/types';
 import { Graph } from './graph';
 import { scheduleStep } from './schedule';
-import { encodeWav, peak } from './wav';
+import { encodeWav, limitPeak, peak } from './wav';
 
 export const SAMPLE_RATE = 44100;
 /** Room for the last open hat and bass note to ring out after the final step. */
@@ -36,6 +36,7 @@ export async function renderWav(
     scheduleStep(graph, song, event);
   const buffer = await ctx.startRendering();
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+  limitPeak(channels);
   return {
     blob: new Blob([encodeWav(channels, buffer.sampleRate)], { type: 'audio/wav' }),
     seconds,

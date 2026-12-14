@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodeWav, peak } from './wav';
+import { encodeWav, limitPeak, peak } from './wav';
 
 const ascii = (view: DataView, at: number, n: number) =>
   String.fromCharCode(...Array.from({ length: n }, (_, i) => view.getUint8(at + i)));
@@ -24,5 +24,14 @@ describe('encodeWav', () => {
 
   it('finds the loudest sample in any channel', () => {
     expect(peak([Float32Array.of(0.1, -0.7), Float32Array.of(0.3)])).toBeCloseTo(0.7);
+  });
+
+  it('turns an overshooting render down and leaves a quiet one alone', () => {
+    const loud = [Float32Array.of(0.5, -1.96)];
+    expect(limitPeak(loud)).toBeCloseTo(0.5);
+    expect(peak(loud)).toBeCloseTo(0.98);
+    const quiet = [Float32Array.of(0.2, -0.4)];
+    expect(limitPeak(quiet)).toBe(1);
+    expect(quiet[0][1]).toBeCloseTo(-0.4);
   });
 });

@@ -41,3 +41,15 @@ export function peak(channels: Float32Array[]): number {
   for (const data of channels) for (let i = 0; i < data.length; i++) max = Math.max(max, Math.abs(data[i]));
   return max;
 }
+
+/**
+ * Brings an overshooting render back under full scale, so the file never clips; quieter renders are left
+ * as they are, at the level that was heard.
+ */
+export function limitPeak(channels: Float32Array[], ceiling = 0.98): number {
+  const top = peak(channels);
+  if (top <= ceiling) return 1;
+  const k = ceiling / top;
+  for (const data of channels) for (let i = 0; i < data.length; i++) data[i] *= k;
+  return k;
+}
