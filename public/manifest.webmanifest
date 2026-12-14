@@ -1,0 +1,9 @@
+{
+  "name": "Beatgrid — ритм-машина",
+  "short_name": "Beatgrid",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#cdc7bc",
+  "theme_color": "#cdc7bc",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
