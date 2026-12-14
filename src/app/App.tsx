@@ -8,6 +8,7 @@ import { Display } from '@/ui/Display';
 import { Icon } from '@/ui/Icon';
 import { Inspector } from '@/ui/Inspector';
 import { Knob } from '@/ui/Knob';
+import { Meter } from '@/ui/Meter';
 import { PatternBank } from '@/ui/PatternBank';
 import { Sequencer } from '@/ui/Sequencer';
 import { Toast } from '@/ui/Toast';
@@ -153,143 +154,207 @@ export function App() {
     seal();
   };
 
+  const tapTempo = () => {
+    const bpm = tap.current.tap(performance.now());
+    if (bpm) {
+      change({ type: 'bpm', bpm }, 'tap');
+      seal();
+    }
+  };
+
   return (
-    <div className={styles.app}>
-      <header className={styles.top}>
-        <div className={styles.brand}>
-          <svg className={styles.logo} viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="3" y="3" width="12" height="12" rx="3" fill="#3a3c43" />
-            <rect x="17" y="3" width="12" height="12" rx="3" fill="var(--accent)" />
-            <rect x="3" y="17" width="12" height="12" rx="3" fill="#41d1a8" />
-            <rect x="17" y="17" width="12" height="12" rx="3" fill="#3a3c43" />
-          </svg>
-          <input
-            className={styles.title}
-            aria-label="Название бита"
-            defaultValue={song.name}
-            key={song.name}
-            onBlur={(e) => change({ type: 'name', name: e.currentTarget.value })}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
-        </div>
-
-        <div className={styles.transport}>
-          <button
-            type="button"
-            className={styles.play}
-            data-on={playing || undefined}
-            onClick={toggle}
-            aria-label={playing ? 'Стоп' : 'Играть'}
-            title="Пробел"
-          >
-            <Icon name={playing ? 'stop' : 'play'} size={22} />
-          </button>
-          <div className={styles.small}>
-            <button
-              type="button"
-              className={styles.rec}
-              aria-pressed={recording}
-              onClick={toggleRecording}
-              title="Запись с клавиш 1–8 · R"
-            >
-              <Icon name="rec" size={14} />
-              <span className="visually-hidden">Запись</span>
-            </button>
-            <button
-              type="button"
-              className={styles.metro}
-              aria-pressed={metronome}
-              onClick={toggleMetronome}
-              title="Метроном · K"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-                aria-hidden="true"
+    <div className={styles.desk}>
+      <div className={styles.machine}>
+        <div className={styles.plate}>
+          <header className={styles.top}>
+            <div className={styles.brand}>
+              <span className={styles.logo}>beatgrid</span>
+              <span className={styles.model}>BG-8 · ритм-машина</span>
+            </div>
+            {/* the beat's name on a strip of masking tape stuck to the panel */}
+            <label className={styles.tape}>
+              <span className="visually-hidden">Название бита</span>
+              <input
+                defaultValue={song.name}
+                key={song.name}
+                spellCheck={false}
+                onBlur={(e) => change({ type: 'name', name: e.currentTarget.value })}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </label>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="key"
+                onClick={undo}
+                disabled={!beat.canUndo}
+                aria-label="Отменить"
+                title="Ctrl+Z"
               >
-                <path d="M9 3.5h6l3.5 17h-13zM12 15l5-9M7.5 15.5h9" />
-              </svg>
-              <span className="visually-hidden">Метроном</span>
-            </button>
-          </div>
-          <Display
-            song={song}
-            playhead={playhead}
-            analyser={engine.analyser}
-            onTempo={(bpm) => change({ type: 'bpm', bpm }, 'bpm')}
-            onSwing={(swing) => change({ type: 'swing', swing }, 'swing')}
-            onCommit={seal}
-            onTap={() => {
-              const bpm = tap.current.tap(performance.now());
-              if (bpm) {
-                change({ type: 'bpm', bpm }, 'tap');
-                seal();
-              }
-            }}
-          />
-          <Knob
-            label="Мастер"
-            value={song.master}
-            min={0}
-            max={1}
-            reset={0.8}
-            format={(v) => `${Math.round(v * 100)}`}
-            onChange={(master) => change({ type: 'master', master }, 'master')}
-            onCommit={seal}
-          />
-        </div>
+                <span>
+                  <Icon name="undo" size={16} />
+                </span>
+                <small>Отмена</small>
+              </button>
+              <button
+                type="button"
+                className="key"
+                onClick={redo}
+                disabled={!beat.canRedo}
+                aria-label="Повторить"
+                title="Ctrl+Shift+Z"
+              >
+                <span>
+                  <Icon name="redo" size={16} />
+                </span>
+                <small>Повтор</small>
+              </button>
+              <button type="button" className="key" onClick={randomBeat} aria-label="Случайный бит">
+                <span>
+                  <Icon name="dice" size={16} />
+                </span>
+                <small>Случайно</small>
+              </button>
+              <button type="button" className="key" onClick={share} aria-label="Скопировать ссылку на бит">
+                <span>
+                  <Icon name="link" size={16} />
+                </span>
+                <small>Ссылка</small>
+              </button>
+              <button
+                type="button"
+                className="key dark"
+                onClick={exportWav}
+                disabled={exporting}
+                aria-label="Сохранить в WAV"
+              >
+                <span>
+                  <Icon name="download" size={16} />
+                </span>
+                <small>{exporting ? 'Собираю…' : 'В WAV'}</small>
+              </button>
+            </div>
+          </header>
 
-        <div className={styles.actions}>
-          <button type="button" onClick={undo} disabled={!beat.canUndo} aria-label="Отменить" title="Отменить · Ctrl+Z">
-            <Icon name="undo" />
-          </button>
-          <button
-            type="button"
-            onClick={redo}
-            disabled={!beat.canRedo}
-            aria-label="Повторить"
-            title="Повторить · Ctrl+Shift+Z"
-          >
-            <Icon name="redo" />
-          </button>
-          <span className={styles.sep} />
-          <button type="button" onClick={randomBeat} aria-label="Случайный бит" title="Случайный бит">
-            <Icon name="dice" />
-          </button>
-          <button type="button" onClick={share} aria-label="Скопировать ссылку" title="Ссылка на бит">
-            <Icon name="link" />
-          </button>
-          <button type="button" className={styles.export} onClick={exportWav} disabled={exporting}>
-            <Icon name="download" size={16} /> {exporting ? 'Собираю…' : 'WAV'}
-          </button>
-        </div>
-      </header>
+          <div className={styles.controls}>
+            <section className={`frame ${styles.transport}`} aria-labelledby="transport-legend">
+              <h2 className="legend" id="transport-legend">
+                Транспорт
+              </h2>
+              <button
+                type="button"
+                className={`key dark ${styles.play}`}
+                data-on={playing || undefined}
+                onClick={toggle}
+                aria-label={playing ? 'Стоп' : 'Играть'}
+                title="Пробел"
+              >
+                <span>
+                  <i className="pip" />
+                  <Icon name={playing ? 'stop' : 'play'} size={20} />
+                </span>
+                <small>Пуск / стоп</small>
+              </button>
+              <button
+                type="button"
+                className="key"
+                data-on={recording || undefined}
+                style={{ '--lamp': 'var(--lamp-red)' } as React.CSSProperties}
+                aria-pressed={recording}
+                onClick={toggleRecording}
+                title="Запись с клавиш 1–8 · R"
+              >
+                <span>
+                  <i className="pip" />
+                  <Icon name="rec" size={12} />
+                </span>
+                <small>Запись</small>
+              </button>
+              <button
+                type="button"
+                className="key"
+                data-on={metronome || undefined}
+                style={{ '--lamp': 'var(--lamp-amber)' } as React.CSSProperties}
+                aria-pressed={metronome}
+                onClick={toggleMetronome}
+                title="K"
+              >
+                <span>
+                  <i className="pip" />
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 20.5h10L14.5 6h-5zM12 16.5 18.5 3.5M6.5 20.5h11" />
+                  </svg>
+                </span>
+                <small>Метроном</small>
+              </button>
+              <button type="button" className="key" onClick={tapTempo} title="Стучите в такт, чтобы задать темп">
+                <span>Тап</span>
+                <small>Темп</small>
+              </button>
+            </section>
 
-      <main className={styles.deck}>
-        <div className={styles.machine}>
-          <div className={styles.scroll}>
-            <Sequencer
-              flash={flash}
+            <Display
               song={song}
               playhead={playhead}
-              selected={selected}
-              onSelect={setSelected}
-              change={change}
-              seal={seal}
-              audition={audition}
+              onTempo={(bpm) => change({ type: 'bpm', bpm }, 'bpm')}
+              onSwing={(swing) => change({ type: 'swing', swing }, 'swing')}
+              onCommit={seal}
             />
+
+            <section className={`frame ${styles.master}`} aria-labelledby="master-legend">
+              <h2 className="legend" id="master-legend">
+                Выход
+              </h2>
+              <Knob
+                label="Мастер"
+                value={song.master}
+                min={0}
+                max={1}
+                reset={0.8}
+                format={(v) => `${Math.round(v * 100)}`}
+                onChange={(master) => change({ type: 'master', master }, 'master')}
+                onCommit={seal}
+              />
+              <Meter analyser={engine.analyser} active={playing} />
+            </section>
           </div>
-          <PatternBank song={song} playhead={playhead} change={change} />
+
+          <div className={styles.deck}>
+            <div className={styles.scroll}>
+              <Sequencer
+                flash={flash}
+                song={song}
+                playhead={playhead}
+                selected={selected}
+                onSelect={setSelected}
+                change={change}
+                seal={seal}
+                audition={audition}
+              />
+            </div>
+            <Inspector song={song} track={selected} change={change} seal={seal} audition={audition} />
+          </div>
+
+          <footer className={styles.bottom}>
+            <PatternBank song={song} playhead={playhead} change={change} />
+            <span className={styles.badge} aria-hidden="true">
+              8 голосов · синтез · 16 шагов
+            </span>
+          </footer>
         </div>
-        <aside className={styles.side}>
-          <Inspector song={song} track={selected} change={change} seal={seal} audition={audition} />
-        </aside>
-      </main>
+      </div>
+      <p className={styles.caption}>
+        Звуки синтезируются в браузере, сэмплов нет. Пробел — пуск, 1–8 — играть дорожки, R — запись.
+      </p>
       <Toast text={toast} />
     </div>
   );
