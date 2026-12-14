@@ -115,8 +115,10 @@ export class Engine {
     }
   }
 
-  toggle() {
-    return this.playing ? (this.stop(), Promise.resolve()) : this.start();
+  toggle(): Promise<void> {
+    if (!this.playing) return this.start();
+    this.stop();
+    return Promise.resolve();
   }
 
   private tick() {

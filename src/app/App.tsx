@@ -46,9 +46,11 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const toggle = () => void engine.toggle();
+  // without Web Audio (a very old browser, or one with it switched off) the machine can still be edited
+  const noSound = () => say('Этот браузер не умеет играть звук');
+  const toggle = () => void engine.toggle().catch(noSound);
   const audition = (track: string, vel: 1 | 2, note = 0) => {
-    void engine.audition(track, vel, note);
+    engine.audition(track, vel, note).catch(noSound);
     setFlash((f) => ({ track, n: (f?.n ?? 0) + 1 }));
   };
 
@@ -82,10 +84,12 @@ export function App() {
     change({ type: 'select', pattern: (song.current + by + song.patterns.length) % song.patterns.length });
   const stepPatternRef = useRef(stepPattern);
   const hitRef = useRef(hit);
+  const noSoundRef = useRef(noSound);
   const toggleRecordingRef = useRef(toggleRecording);
   const toggleMetronomeRef = useRef(toggleMetronome);
   useEffect(() => {
     hitRef.current = hit;
+    noSoundRef.current = noSound;
     stepPatternRef.current = stepPattern;
     toggleRecordingRef.current = toggleRecording;
     toggleMetronomeRef.current = toggleMetronome;
@@ -98,7 +102,7 @@ export function App() {
       const mod = e.metaKey || e.ctrlKey;
       if (e.code === 'Space' && !mod) {
         e.preventDefault();
-        void engine.toggle();
+        engine.toggle().catch(noSoundRef.current);
       } else if (mod && e.code === 'KeyZ') {
         e.preventDefault();
         if (e.shiftKey) redo();
