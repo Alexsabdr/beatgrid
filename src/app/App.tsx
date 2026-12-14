@@ -77,6 +77,7 @@ export function App() {
   const toggleRecording = () => {
     // one take is one undo step: sealing at the end closes it
     if (recording) seal();
+    else say('Запись: стучите клавишами 1–8, Esc — стоп');
     setRecording(!recording);
     if (!recording && !engine.playing) void engine.start();
   };
@@ -114,6 +115,7 @@ export function App() {
   const hitRef = useRef(hit);
   const noSoundRef = useRef(noSound);
   const toggleRecordingRef = useRef(toggleRecording);
+  const recordingRef = useRef(recording);
   const toggleMetronomeRef = useRef(toggleMetronome);
   useEffect(() => {
     hitRef.current = hit;
@@ -122,6 +124,7 @@ export function App() {
     noSoundRef.current = noSound;
     stepPatternRef.current = stepPattern;
     toggleRecordingRef.current = toggleRecording;
+    recordingRef.current = recording;
     toggleMetronomeRef.current = toggleMetronome;
   });
 
@@ -143,6 +146,8 @@ export function App() {
         setHelp(true);
       } else if (!mod && (e.code === 'BracketLeft' || e.code === 'BracketRight')) {
         stepPatternRef.current(e.code === 'BracketLeft' ? -1 : 1);
+      } else if (e.key === 'Escape' && recordingRef.current) {
+        toggleRecordingRef.current();
       } else if (!mod && e.code === 'KeyR') {
         toggleRecordingRef.current();
       } else if (!mod && e.code === 'KeyK') {
@@ -437,6 +442,10 @@ export function App() {
         <button type="button" className={styles.helpLink} onClick={() => setHelp(true)}>
           Все клавиши
         </button>
+      </p>
+      {/* for screen readers: what the transport is doing, said once when it changes */}
+      <p className="visually-hidden" aria-live="polite">
+        {recording ? 'Идёт запись' : playing ? 'Играет' : 'Остановлено'}
       </p>
       {help && <Help onClose={closeHelp} />}
       <Toast text={toast} />
