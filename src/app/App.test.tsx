@@ -86,4 +86,23 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Бочка' }));
     await screen.findByText(/не умеет играть звук/);
   });
+
+  it('records hand-played hits into the step that is sounding', async () => {
+    const fake = new FakeAudioContext();
+    vi.stubGlobal('AudioContext', function () {
+      return fake;
+    });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Бас' }));
+    fireEvent.keyDown(window, { code: 'KeyR' });
+    expect(await screen.findByText('Идёт запись')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Стоп' })).toBeInTheDocument());
+    // the first step is booked a little after start; let the clock reach it, then play the rimshot
+    fake.advance(0.07);
+    await new Promise((r) => setTimeout(r, 40));
+    fireEvent.keyDown(window, { code: 'Digit7' });
+    expect(pad('Римшот, шаг 1')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    expect(await screen.findByText('Играет')).toBeInTheDocument();
+  });
 });
