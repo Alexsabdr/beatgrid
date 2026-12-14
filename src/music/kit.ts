@@ -1,14 +1,14 @@
 import { PATTERNS, STEPS, type Lane, type Pattern, type Song, type Track, type VoiceKind } from './types';
 
 const TRACKS: [string, VoiceKind, string][] = [
-  ['kick', 'kick', '#ff8a3d'],
-  ['snare', 'snare', '#ffd23f'],
-  ['clap', 'clap', '#f25f8b'],
-  ['hat', 'hatClosed', '#41d1a8'],
-  ['open', 'hatOpen', '#3fb5ff'],
-  ['tom', 'tom', '#a98bff'],
-  ['rim', 'rim', '#ff6b5b'],
-  ['bass', 'bass', '#9be15d'],
+  ['kick', 'kick', '#e2552c'],
+  ['snare', 'snare', '#eea722'],
+  ['clap', 'clap', '#d8467b'],
+  ['hat', 'hatClosed', '#24a483'],
+  ['open', 'hatOpen', '#2b86cf'],
+  ['tom', 'tom', '#7a5fd3'],
+  ['rim', 'rim', '#b7772a'],
+  ['bass', 'bass', '#4c9a3a'],
 ];
 
 export const TRACK_NAMES: Record<VoiceKind, string> = {
