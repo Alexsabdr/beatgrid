@@ -1,80 +1,89 @@
 .sequencer {
   display: grid;
-  gap: 6px;
-  min-width: 720px;
+  gap: 7px;
+  min-width: 700px;
 }
 
 .ruler,
 .row {
   display: grid;
-  grid-template-columns: 196px repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: 190px repeat(4, minmax(0, 1fr));
+  column-gap: 14px;
   align-items: center;
 }
 
-.ruler {
-  height: 22px;
-}
-
 .rulerHead {
-  font: 500 11px var(--mono);
-  letter-spacing: 0.08em;
+  font-size: 9.5px;
+  font-weight: 650;
+  font-stretch: 80%;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-faint);
-  padding-left: 6px;
+  color: var(--ink);
+  padding-left: 4px;
+  align-self: end;
 }
 
-.rulerHead b {
-  color: var(--ink-soft);
-  font-weight: 500;
-}
-
+/* a printed bracket over each beat with its number, and the step lamps under it */
 .ruler .beat {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 7px;
   justify-items: center;
+  padding-top: 15px;
 }
 
-/* the row of little lamps above the pads, as on a hardware sequencer */
+.ruler .beat::before {
+  content: attr(data-n);
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 600 10px/1 var(--mono);
+  color: var(--ink);
+}
+
+.ruler .beat::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  right: 0;
+  height: 4px;
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+}
+
 .led {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #3a1a17;
-  box-shadow: inset 0 1px 1px rgb(0 0 0 / 60%);
-  transition:
-    background 120ms,
-    box-shadow 120ms;
-}
-
-.led[data-beat] {
-  background: #4a211c;
+  background: #6b2a20;
+  box-shadow:
+    inset 0 1px 1px rgb(0 0 0 / 50%),
+    0 1px 0 var(--plate-edge);
 }
 
 .led[data-on] {
-  background: #ff5a47;
+  background: #ff4a32;
   box-shadow:
-    0 0 6px #ff5a47,
-    0 0 14px rgb(255 90 71 / 50%);
-  transition: none;
+    0 0 5px #ff4a32,
+    0 0 12px rgb(255 74 50 / 55%);
 }
 
 .grid {
   display: grid;
-  gap: 6px;
+  gap: 7px;
   touch-action: none;
 }
 
 .row {
   --pad: var(--accent);
-  border-radius: 12px;
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -83,84 +92,104 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 44px;
-  padding: 0 10px 0 5px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 4px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   background: transparent;
+  color: var(--ink);
   text-align: left;
-  font-weight: 500;
+}
+
+.label {
+  font-size: 13.5px;
+  font-weight: 560;
+  font-stretch: 88%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--ink-soft);
 }
 
-.name:hover {
-  background: var(--panel-raised);
-  color: var(--ink);
+.row[data-selected] .label {
+  font-weight: 750;
 }
 
-.row[data-selected] .name {
-  background: var(--panel-raised);
-  color: var(--ink);
-  box-shadow: 0 1px 0 var(--edge-light) inset;
-}
-
-.tile {
+/* the track's lamp: lit in its colour when the track is open */
+.lamp {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  color: var(--pad);
-  background: color-mix(in srgb, var(--pad) 14%, var(--well));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pad) 28%, transparent);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pad) 28%, #50483f);
+  box-shadow:
+    inset 0 1px 1px rgb(0 0 0 / 45%),
+    0 1px 0 var(--plate-edge);
 }
 
-.row[data-selected] .tile {
-  color: #15161a;
+.row[data-selected] .lamp {
   background: var(--pad);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--pad) 45%, transparent);
+  box-shadow:
+    0 0 5px var(--pad),
+    0 0 10px color-mix(in srgb, var(--pad) 50%, transparent);
 }
 
-.tile[data-flash] {
-  animation: struck 260ms ease-out;
+.lamp[data-flash] {
+  animation: struck 240ms ease-out;
 }
 
 @keyframes struck {
   from {
-    color: #15161a;
-    background: white;
-    box-shadow: 0 0 22px var(--pad);
+    background: #fff6d8;
+    box-shadow: 0 0 10px #fff1b8;
   }
 }
 
+/* small dark rubber keys for mute and solo, each with a pip that lights */
 .toggle {
+  position: relative;
   flex: none;
   width: 26px;
-  height: 26px;
+  height: 24px;
+  padding: 6px 0 0;
   border: 0;
-  border-radius: 7px;
-  background: var(--well);
-  color: var(--ink-faint);
-  font: 600 11px var(--mono);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--key-dark), var(--key-dark-low));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    0 2px 0 #151311,
+    0 3px 3px rgb(0 0 0 / 20%);
+  color: #cfc9be;
+  font: 600 9.5px/1 var(--mono);
 }
 
-.toggle:hover {
-  color: var(--ink);
+.toggle::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 8px;
+  height: 2px;
+  margin-left: -4px;
+  border-radius: 1px;
+  background: #54504a;
 }
 
-.toggle[data-kind='mute'][aria-pressed='true'] {
-  background: #4a3b16;
-  color: #ffd23f;
+.toggle:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    0 1px 0 #151311;
 }
 
-.toggle[data-kind='solo'][aria-pressed='true'] {
-  background: #133b4d;
-  color: #3fb5ff;
+.toggle[data-kind='mute'][aria-pressed='true']::before {
+  background: var(--lamp-amber);
+  box-shadow: 0 0 4px var(--lamp-amber);
+}
+
+.toggle[data-kind='solo'][aria-pressed='true']::before {
+  background: var(--lamp-green);
+  box-shadow: 0 0 4px var(--lamp-green);
 }
 
 .steps {
@@ -170,89 +199,86 @@
 .steps .beat {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 7px;
 }
 
+/* pale rubber keys that sit up off the plate and go down when pressed */
 .pad {
   position: relative;
-  height: 44px;
+  height: 40px;
   border: 0;
-  border-radius: var(--pad-radius);
-  background: var(--pad-off);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--key), var(--key-low));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 5%),
-    inset 0 -2px 0 rgb(0 0 0 / 25%);
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    0 3px 0 var(--key-side),
+    0 4px 5px rgb(60 50 40 / 22%);
   transition:
-    filter 220ms ease-out,
-    transform 120ms ease-out,
-    background 90ms;
-}
-
-/* every other beat a shade lighter, so the eye finds beat three without counting */
-.beat[data-odd] .pad {
-  background: var(--pad-off-beat);
+    transform 70ms,
+    box-shadow 70ms,
+    filter 160ms;
 }
 
 .pad:hover {
-  filter: brightness(1.18);
+  filter: brightness(1.03);
 }
 
-.pad[data-now] {
-  filter: brightness(1.35);
-  transition: none;
+.pad:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    0 1px 0 var(--key-side),
+    0 1px 2px rgb(60 50 40 / 22%);
 }
 
+/* switched on, the key's cap takes the track's colour, like a lit translucent key */
 .beat .pad[data-vel] {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--pad) 82%, white), var(--pad));
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--pad) 55%, white) 0%, transparent 70%), var(--pad);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    inset 0 -2px 0 rgb(0 0 0 / 22%),
-    0 0 12px color-mix(in srgb, var(--pad) 30%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 45%),
+    inset 0 -6px 10px color-mix(in srgb, var(--pad) 60%, black),
+    0 3px 0 color-mix(in srgb, var(--pad) 55%, #3a2a1c),
+    0 4px 6px rgb(60 50 40 / 25%);
 }
 
-.beat .pad[data-vel='1'] {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--pad) 70%, #2a2c31),
-    color-mix(in srgb, var(--pad) 62%, #1f2024)
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 18%),
-    inset 0 -2px 0 rgb(0 0 0 / 22%);
-}
-
-/* an accent wears a bright dot, so it reads even to someone who cannot tell the two shades apart */
+/* an accent carries a white pip, so it reads without telling two shades apart */
 .pad[data-vel='2']::after {
   content: '';
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 6px #fff;
+  top: 5px;
+  left: 50%;
+  width: 12px;
+  height: 3px;
+  margin-left: -6px;
+  border-radius: 2px;
+  background: #fffaf0;
+  box-shadow: 0 0 4px rgb(255 250 240 / 80%);
 }
 
-.pad[data-vel][data-now] {
-  filter: brightness(1.5) saturate(1.2);
-  transform: scale(0.95);
-  box-shadow: 0 0 22px var(--pad);
+/* the step that is sounding: lit keys flare */
+.beat .pad[data-vel][data-now] {
+  filter: brightness(1.22) saturate(1.1);
+  transition: none;
+}
+
+.pad[data-now]:not([data-vel]) {
+  filter: brightness(0.96);
+  transition: none;
 }
 
 .note {
   position: absolute;
-  left: 6px;
+  left: 5px;
   bottom: 4px;
-  font: 600 10px var(--mono);
-  color: rgb(0 0 0 / 65%);
+  font: 600 9.5px var(--mono);
+  color: rgb(255 255 255 / 85%);
 }
 
-.row[data-quiet] .pad[data-vel],
-.row[data-quiet] .tile {
-  filter: grayscale(0.85) brightness(0.65);
+.row[data-quiet] .pad[data-vel] {
+  filter: grayscale(0.9) brightness(1.15) opacity(0.55);
 }
 
-.pad:focus-visible {
-  outline-offset: 1px;
+.row[data-quiet] .label {
+  color: var(--ink-faint);
 }

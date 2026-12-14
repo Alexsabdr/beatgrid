@@ -59,22 +59,12 @@ export function Sequencer({ song, playhead, selected, onSelect, change, seal, au
   return (
     <section className={styles.sequencer} aria-label={`Паттерн ${'ABCDEFGH'[song.current]}`}>
       <div className={styles.ruler} aria-hidden="true">
-        <span className={styles.rulerHead}>
-          Шаг <b>{now >= 0 ? String(now + 1).padStart(2, '0') : '––'}</b>
-        </span>
+        <span className={styles.rulerHead}>Дорожка</span>
         {BEATS.map((beat) => (
-          <span key={beat} className={styles.beat}>
-            {Array.from({ length: 4 }, (_, i) => {
-              const step = beat * 4 + i;
-              return (
-                <i
-                  key={i}
-                  className={styles.led}
-                  data-on={step === now || undefined}
-                  data-beat={i === 0 || undefined}
-                />
-              );
-            })}
+          <span key={beat} className={styles.beat} data-n={beat + 1}>
+            {Array.from({ length: 4 }, (_, i) => (
+              <i key={i} className={styles.led} data-on={beat * 4 + i === now || undefined} />
+            ))}
           </span>
         ))}
       </div>
@@ -141,15 +131,14 @@ export function Sequencer({ song, playhead, selected, onSelect, change, seal, au
                     audition(track.id, 2);
                   }}
                 >
-                  <span
-                    className={styles.tile}
+                  <i
+                    className={styles.lamp}
                     // a new key restarts the blink on every hit, even on the same track
-                    key={flash?.track === track.id ? flash.n : 'tile'}
+                    key={flash?.track === track.id ? flash.n : 'lamp'}
                     data-flash={flash?.track === track.id || undefined}
-                  >
-                    <VoiceIcon voice={track.voice} />
-                  </span>
-                  {track.name}
+                  />
+                  <VoiceIcon voice={track.voice} size={18} />
+                  <span className={styles.label}>{track.name}</span>
                 </button>
                 <button
                   type="button"
