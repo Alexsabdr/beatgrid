@@ -1,0 +1,140 @@
+.bank {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.modes {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--well);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 50%);
+}
+
+.modes button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.modes button[aria-checked='true'] {
+  background: var(--panel-raised);
+  color: var(--ink);
+  box-shadow:
+    0 1px 0 var(--edge-light) inset,
+    0 2px 6px rgb(0 0 0 / 40%);
+}
+
+.slots {
+  display: flex;
+  gap: 6px;
+}
+
+/* square rubber keys with a lamp: dim when empty, amber when they hold a beat, bright when open */
+.slot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--pad-off);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 6%),
+    inset 0 -2px 0 rgb(0 0 0 / 30%);
+  font: 600 14px var(--mono);
+  color: var(--ink-faint);
+}
+
+.slot::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 14px;
+  height: 3px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: #34363c;
+}
+
+.slot[data-filled] {
+  color: var(--ink-soft);
+}
+
+.slot[data-filled]::before {
+  background: #8a5a2c;
+}
+
+.slot[aria-pressed='true'] {
+  background: var(--panel-raised);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 14px rgb(255 138 61 / 25%);
+}
+
+.slot[data-playing]::before {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.chain {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chain ol {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.chain li button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--ink-soft);
+  font: 500 12px var(--mono);
+}
+
+.chain li button:hover {
+  background: #3a1d19;
+  color: var(--danger);
+  text-decoration: line-through;
+}
+
+.chain li button[data-on] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 12px var(--mono);
+}
+
+.add:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
