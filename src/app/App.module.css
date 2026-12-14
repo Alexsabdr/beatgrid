@@ -134,6 +134,10 @@
   margin-left: auto;
 }
 
+.libraryWrap {
+  position: relative;
+}
+
 .controls {
   display: flex;
   align-items: stretch;
@@ -203,6 +207,10 @@
 @media (max-width: 1180px) {
   .deck {
     grid-template-columns: 1fr;
+  }
+
+  .libraryWrap {
+    position: relative;
   }
 
   .controls {

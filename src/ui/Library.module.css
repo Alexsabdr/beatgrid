@@ -1,0 +1,124 @@
+/* a printed card, like the patch sheet that comes in the box */
+.card {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  width: 520px;
+  padding: 18px 20px;
+  border-radius: 3px;
+  background: #f7f3e8;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 18px 40px rgb(50 38 25 / 35%),
+    0 2px 6px rgb(50 38 25 / 20%);
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  font-stretch: 80%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.card ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.card li {
+  display: flex;
+  align-items: center;
+}
+
+.item {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+}
+
+.item:hover {
+  background: #ebe5d4;
+}
+
+.item b {
+  font-weight: 600;
+}
+
+.item span {
+  font: 500 10.5px var(--mono);
+  color: var(--ink-soft);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-faint);
+}
+
+.remove:hover {
+  background: #f1dcd2;
+  color: #a83a1f;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+  font-weight: 550;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.save:hover {
+  border-style: solid;
+  background: #ebe5d4;
+}
+
+.empty {
+  margin: 4px 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 720px) {
+  .card {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    grid-template-columns: 1fr;
+  }
+}

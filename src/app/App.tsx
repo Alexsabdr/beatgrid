@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { renderWav } from '@/audio/render';
 import { downloadBlob, fileName } from '@/lib/files';
 import { encodeSong } from '@/music/codec';
@@ -8,6 +8,7 @@ import { Display } from '@/ui/Display';
 import { Icon } from '@/ui/Icon';
 import { Inspector } from '@/ui/Inspector';
 import { Knob } from '@/ui/Knob';
+import { Library } from '@/ui/Library';
 import { Meter } from '@/ui/Meter';
 import { PatternBank } from '@/ui/PatternBank';
 import { Sequencer } from '@/ui/Sequencer';
@@ -31,6 +32,8 @@ export function App() {
   const tap = useRef(new TapTempo());
   const [recording, setRecording] = useState(false);
   const [metronome, setMetronome] = useState(false);
+  const [library, setLibrary] = useState(false);
+  const closeLibrary = useCallback(() => setLibrary(false), []);
   const [flash, setFlash] = useState<{ track: string; n: number } | null>(null);
 
   const say = (text: string) => setToast(text);
@@ -183,6 +186,35 @@ export function App() {
               />
             </label>
             <div className={styles.actions}>
+              <div className={styles.libraryWrap}>
+                <button
+                  type="button"
+                  className="key"
+                  aria-expanded={library}
+                  aria-label="Библиотека битов"
+                  onClick={() => setLibrary(!library)}
+                  // the card closes on any press outside it; this keeps the press on the key itself from reopening it
+                  onPointerDown={(e) => library && e.stopPropagation()}
+                >
+                  <span>
+                    <Icon name="folder" size={16} />
+                  </span>
+                  <small>Биты</small>
+                </button>
+                {library && (
+                  <Library
+                    song={song}
+                    say={say}
+                    onClose={closeLibrary}
+                    onOpen={(next, label) => {
+                      change({ type: 'load', song: next });
+                      setSelected(next.tracks[0].id);
+                      setLibrary(false);
+                      say(label);
+                    }}
+                  />
+                )}
+              </div>
               <button
                 type="button"
                 className="key"
