@@ -32,6 +32,17 @@ export class Engine {
   private current: StepEvent | null = null;
   private song: Song;
   playing = false;
+  private listeners = new Set<() => void>();
+
+  /** Told when playback starts or stops, for the Play key's light. */
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  private notify() {
+    this.listeners.forEach((l) => l());
+  }
 
   constructor(
     song: Song,
@@ -65,6 +76,7 @@ export class Engine {
     const { ctx } = this.ensure();
     if (ctx.state !== 'running') await ctx.resume();
     this.playing = true;
+    this.notify();
     // a little after now, so the first hit is not booked in the past and clipped
     this.clock = new StepClock(ctx.currentTime + 0.06, () =>
       this.song.mode === 'chain' && this.song.chain.length ? this.song.chain : [this.song.current],
@@ -76,6 +88,7 @@ export class Engine {
   stop() {
     if (!this.playing) return;
     this.playing = false;
+    this.notify();
     this.timers.clearInterval(this.timer);
     this.booked = [];
     this.current = null;

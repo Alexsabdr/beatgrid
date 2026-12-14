@@ -52,8 +52,10 @@ describe('Engine', () => {
     expect(engine.now()?.step).toBe(1);
   });
 
-  it('stops booking on stop', async () => {
+  it('stops booking on stop, and says so', async () => {
     const { fake, engine, run } = setup();
+    const heard: boolean[] = [];
+    engine.subscribe(() => heard.push(engine.playing));
     await engine.start();
     run(0.5);
     engine.stop();
@@ -61,6 +63,7 @@ describe('Engine', () => {
     run(1);
     expect(fake.started.length).toBe(before);
     expect(engine.now()).toBeNull();
+    expect(heard).toEqual([true, false]);
   });
 
   it('plays a pad at once, even when stopped', async () => {
