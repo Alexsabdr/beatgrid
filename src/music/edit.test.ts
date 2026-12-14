@@ -14,6 +14,12 @@ describe('edit', () => {
     expect(isEmpty(song, 0)).toBe(false);
   });
 
+  it('can write a step into a pattern other than the open one', () => {
+    const song = edit(newSong(), { type: 'step', track: 'kick', step: 2, vel: 1, pattern: 5 });
+    expect(song.patterns[5].lanes.kick.vel[2]).toBe(1);
+    expect(isEmpty(song, 0)).toBe(true);
+  });
+
   it('fills every n-th step and rotates a lane both ways', () => {
     let song = edit(newSong(), { type: 'fill', track: 'hat', every: 2 });
     expect(hits(song.patterns[0].lanes.hat)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);

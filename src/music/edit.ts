@@ -3,7 +3,7 @@ import { BPM_MAX, BPM_MIN, STEPS, SWING_MAX, type Lane, type Song, type Track, t
 
 /** Every change to a beat is one of these: the reducer is the only code that edits a song. */
 export type Edit =
-  | { type: 'step'; track: string; step: number; vel: Velocity }
+  | { type: 'step'; track: string; step: number; vel: Velocity; pattern?: number }
   | { type: 'note'; track: string; step: number; note: number }
   | { type: 'track'; track: string; patch: Partial<Omit<Track, 'id' | 'voice'>> }
   | { type: 'solo'; track: string }
@@ -23,11 +23,12 @@ export type Edit =
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-function withLane(song: Song, track: string, change: (lane: Lane) => Lane): Song {
-  const pattern = song.patterns[song.current];
+function withLane(song: Song, track: string, change: (lane: Lane) => Lane, index = song.current): Song {
+  const pattern = song.patterns[index];
+  if (!pattern) return song;
   const lane = pattern.lanes[track] ?? emptyLane();
   const patterns = song.patterns.slice();
-  patterns[song.current] = { lanes: { ...pattern.lanes, [track]: change(lane) } };
+  patterns[index] = { lanes: { ...pattern.lanes, [track]: change(lane) } };
   return { ...song, patterns };
 }
 
@@ -42,9 +43,12 @@ export function edit(song: Song, e: Edit): Song {
 
 function change(song: Song, e: Edit): Song {
   switch (e.type) {
-    case 'step':
-      if ((song.patterns[song.current].lanes[e.track]?.vel[e.step] ?? 0) === e.vel) return song;
-      return withLane(song, e.track, (l) => ({ ...l, vel: l.vel.map((v, i) => (i === e.step ? e.vel : v)) }));
+    case 'step': {
+      // recording into a song writes into the pattern that is playing, which need not be the open one
+      const index = e.pattern ?? song.current;
+      if ((song.patterns[index]?.lanes[e.track]?.vel[e.step] ?? 0) === e.vel) return song;
+      return withLane(song, e.track, (l) => ({ ...l, vel: l.vel.map((v, i) => (i === e.step ? e.vel : v)) }), index);
+    }
     case 'note':
       return withLane(song, e.track, (l) => ({
         ...l,
